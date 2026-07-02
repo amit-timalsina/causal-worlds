@@ -68,6 +68,25 @@ path = "src/causal_worlds/_version.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/causal_worlds"]
 
+# Explicit sdist allowlist — ship the package + metadata only, never the whole research tree.
+# This is a HARD guard: hatchling's default sdist bundles any non-git-ignored working-tree file,
+# which once shipped internal content by accident (v0.37.0). With an allowlist, only these paths can
+# ever be packaged. Benchmark sets and eval reports live in the GitHub repo — their canonical,
+# reproducible home — and are intentionally not in the PyPI sdist.
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/causal_worlds",
+  "tests",
+  "examples",
+  "README.md",
+  "CHANGELOG.md",
+  "RELEASING.md",
+  "LICENSE",
+  "Makefile",
+  "pyproject.toml",
+  "uv.lock",
+]
+
 # ----------------------------------------------------------------------------
 # Ruff — single linter + formatter. select=ALL, opt out deliberately (kniru-style).
 # ----------------------------------------------------------------------------

@@ -3,11 +3,20 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
-## [0.37.0] — 2026-06-30
+## [0.37.1] — 2026-06-30
 
-**The prompt's claim mapping (`Claim`, #30) + missing top-level exports fixed (#31).** Driven by the
-first downstream app built on `generate()`: a UI could not know which spec variables embodied the
-user's question, and the documented builder imports failed.
+**The prompt's claim mapping (`Claim`, #30) + missing top-level exports fixed (#31)** — plus a
+packaging guard. (0.37.0 was withdrawn from PyPI: its source tarball accidentally bundled untracked
+working-tree files; the code was identical to this release.)
+
+### Packaging
+- **sdist allowlist** (`[tool.hatch.build.targets.sdist]`) — the source distribution now ships only
+  the package + tests + metadata via an explicit include list, instead of "every non-git-ignored
+  file." A stray or untracked working-tree file can no longer be bundled into a release. Benchmark
+  sets and eval reports remain in the GitHub repo (their canonical home), not the PyPI sdist.
+
+Driven by the first downstream app built on `generate()`: a UI could not know which spec variables
+embodied the user's question, and the documented builder imports failed.
 
 ### Added
 - **`Claim(cause, outcome)` on `WorldSpec` (#30)** — the author now declares which *observed*
