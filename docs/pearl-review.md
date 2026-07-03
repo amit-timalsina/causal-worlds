@@ -238,6 +238,12 @@ observational baselines over 2 templates × {gaussian, laplace, uniform} × {lin
 rankings moved in 6 of 10 non-anchor cells (footrule up to 4/8; DirectLiNGAM → 1.00 under
 non-Gaussian noise, per LiNGAM theory). Noise family and mechanism form are confirmed selection
 variables, declared in `benchmark/README.md`. Remaining: matching axes to a named target domain.
+**Axis-matching EXECUTED against a real operations domain 2026-07-03** (private analysis; a
+production plant's historian, measured at its honest daily grain): the measured dials were
+non-Gaussian (heavy-tailed lab outcomes), small-n (~500), near-i.i.d. at the decision grain — and
+the method ranking **flipped** exactly as the sweep predicted (DirectLiNGAM first under the
+matched settings, PC first under the default). F5's transfer warning is now a demonstrated fact
+on real data, and the matched-leaderboard recipe is in use for that deployment.
 
 **Candidate fix (medium, measurable — repo idiom):** (a) declare the world-distribution's
 difference axes explicitly in docs/manifest ("selection variables", stated not hoped); (b) a
