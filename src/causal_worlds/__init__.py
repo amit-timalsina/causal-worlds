@@ -109,6 +109,16 @@ from causal_worlds.identify import is_effect_identifiable
 from causal_worlds.judge import GeminiJudge, build_gemini_judge
 from causal_worlds.mediation import MediationEffects, mediation_effects
 from causal_worlds.obs import LangfuseTracer, NullTracer, Tracer, build_langfuse_tracer
+from causal_worlds.plans import (
+    OptimalPlan,
+    PlanError,
+    PlanObjective,
+    PlanReport,
+    SequentialController,
+    default_plan_objective,
+    grade_plan,
+    optimal_plan,
+)
 from causal_worlds.posterior import (
     CounterfactualQuery,
     PosteriorCounterfactual,
@@ -236,10 +246,14 @@ __all__ = [
     "NotAdmittedError",
     "NullTracer",
     "ObservationalMeanPredictor",
+    "OptimalPlan",
     "PcDiscoverer",
     "PcmciPlusDiscoverer",
     "PersistencePredictor",
     "PerturbationReport",
+    "PlanError",
+    "PlanObjective",
+    "PlanReport",
     "PosteriorCounterfactual",
     "PosteriorError",
     "Provenance",
@@ -249,6 +263,7 @@ __all__ = [
     "RoleError",
     "Sample",
     "ScmSubstrate",
+    "SequentialController",
     "Session",
     "Settings",
     "SortnregressDiscoverer",
@@ -286,6 +301,7 @@ __all__ = [
     "counterfactual_queries",
     "counterfactual_temporal",
     "default_objective",
+    "default_plan_objective",
     "directed_shd",
     "effect_queries",
     "eliminate_hidden_mediators",
@@ -299,6 +315,7 @@ __all__ = [
     "grade_controller",
     "grade_counterfactual",
     "grade_effects",
+    "grade_plan",
     "grade_spec",
     "grade_temporal_spec",
     "has_nonlinear_terms",
@@ -311,6 +328,7 @@ __all__ = [
     "mediation_effects",
     "missing_fields",
     "optimal_conditional_policy",
+    "optimal_plan",
     "optimal_policy",
     "pooled_interventional_sample",
     "population_covariance",

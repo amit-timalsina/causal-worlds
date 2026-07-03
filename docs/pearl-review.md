@@ -335,6 +335,13 @@ correct-by-construction survives both upgrades — engineering, not research:
   the lever, or past timesteps — no circularity); a function-valued `Policy` protocol; a new gate
   mirroring Gate 8 (best *static* policy must be measurably worse than best *rule*, else the rule
   is decorative). The current per-regime lookup table is the finite special case of this.
+- **Species 3 (fully-observed case) — DONE 2026-07-03.** `causal_worlds.plans`: episodic
+  linear temporal worlds with carryover; exact finite-horizon DP optimum (direct-feedthrough
+  Riccati; validated against an independent least-squares solve to 1e-6);
+  `grade_plan`/`SequentialController` with paired-rollout regret and `value_of_feedback` (the
+  species-3 non-triviality signal: ~0 without noise or carryover, flagged not silently passed).
+  Myopia measurably loses exactly when the lever acts with delay. **Open: LQG** — hidden state
+  needs the Kalman step (worlds with latents are refused loudly).
 - **Species 3 (large but standard):** finite-horizon **LQR** (backward Riccati recursion) for
   carryover worlds — provably optimal, offline, exact. With hidden variables: **LQG** (Kalman
   filter + separation principle) — *still exact and defined over observables*, so it never hits
