@@ -44,6 +44,16 @@ block under `assumptions`; see `docs/pearl-review.md` F11):
 - **Acyclicity & stationarity** — the lag-0 graph is a DAG; feedback only through lags; explosive
   dynamics rejected.
 
+## Declared selection axes (pearl-review F5, measured 2026-07-03)
+
+The method ranking this benchmark produces is a ranking **on its declared world distribution** —
+and the sweep (`evals/f5-ranking-sweep/`) measured that it is **not invariant** to two axes:
+**noise family** (gaussian/laplace/uniform — DirectLiNGAM jumps under non-Gaussian noise, as
+LiNGAM theory predicts) and **mechanism form** (linear vs additive-nonlinear). These are therefore
+*selection variables*: a claim that transfers this ranking to another domain must match or
+disclaim them. Both are now first-class declared knobs (`NoiseFamily`, `Transform`) recorded in
+each world's spec; the historical v0.2–v0.7 sets are all-Gaussian and mostly linear.
+
 ## 2026-07-03 normalization (pearl-review F1)
 
 27 of 85 bundles across v0.2–v0.7 contained a non-root hidden variable and were rewritten in place

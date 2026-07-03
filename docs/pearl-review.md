@@ -201,6 +201,12 @@ stationary (`author.py:33-48,73-79`). Real ops data is heavy-tailed, saturating,
 discrete/mixed, measurement-noisy, timescale-mismatched — and discovery methods differ *most* along
 exactly these axes (LiNGAM ⇄ non-Gaussianity; PCMCI+ ⇄ timescale; score methods ⇄ noise family).
 
+**Status: axes declared + sweep MEASURED 2026-07-03** — `evals/f5-ranking-sweep/` ran the stock
+observational baselines over 2 templates × {gaussian, laplace, uniform} × {linear, nonlinear}:
+rankings moved in 6 of 10 non-anchor cells (footrule up to 4/8; DirectLiNGAM → 1.00 under
+non-Gaussian noise, per LiNGAM theory). Noise family and mechanism form are confirmed selection
+variables, declared in `benchmark/README.md`. Remaining: matching axes to a named target domain.
+
 **Candidate fix (medium, measurable — repo idiom):** (a) declare the world-distribution's
 difference axes explicitly in docs/manifest ("selection variables", stated not hoped); (b) a
 **ranking-sensitivity sweep**: re-run the baseline ranking while toggling noise family, functional

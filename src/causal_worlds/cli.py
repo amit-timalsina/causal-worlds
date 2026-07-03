@@ -290,8 +290,13 @@ def elicit(out: Path, seed: int = 0, *, playground: bool = False) -> None:
 
 
 @app.command()
-def benchmark(prompts_file: Path, out: Path, seed: int = 0) -> None:
-    """Generate a benchmark set — one admitted world per prompt line in PROMPTS_FILE, under OUT."""
+def benchmark(prompts_file: Path, out: Path, seed: int = 0, *, playground: bool = False) -> None:
+    """Generate a benchmark set — one admitted world per prompt line in PROMPTS_FILE, under OUT.
+
+    Pass --playground to author the CLICHE STRATUM (pearl-review F6): guessability never rejects,
+    so semantic priors stay valid — each manifest is stamped anti_cliche=false. Report both strata
+    separately; never mix them in one ranking.
+    """
     container = build_container()
     author, judge = _live(container)
     prompts = [
@@ -309,6 +314,7 @@ def benchmark(prompts_file: Path, out: Path, seed: int = 0) -> None:
             seed=seed,
             max_attempts=container.settings.max_attempts,
             tracer=tracer,
+            anti_cliche=not playground,
         )
     finally:
         tracer.flush()
@@ -320,7 +326,11 @@ def benchmark(prompts_file: Path, out: Path, seed: int = 0) -> None:
             index.append({"admitted": False, "prompt": outcome.prompt, "reason": outcome.reason})
             continue
         slug = f"world_{i:02d}"
-        save_bundle(outcome.world, out / slug, provenance=_provenance(container, seed))
+        save_bundle(
+            outcome.world,
+            out / slug,
+            provenance=_provenance(container, seed, anti_cliche=not playground),
+        )
         index.append({"slug": slug, **_admit_summary(outcome.world)})
 
     (out / "index.json").write_text(json.dumps(index, indent=2))
