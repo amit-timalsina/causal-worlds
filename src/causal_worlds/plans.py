@@ -8,9 +8,10 @@ needs their own optimum, not the per-step one.
 **World class (fail loud outside it):** temporal (lagged) linear worlds with no regime
 switches. Hidden variables are supported when all noise is Gaussian: :class:`LqgPlan` runs a
 Kalman filter over the observed history and applies the same feedback gains to the filtered mean
-(the separation principle) — the graded optimum never touches a latent. **Episode semantics:** rollouts start at rest (all values 0 before t=0)
-and run ``horizon`` steps in raw units — the control-episode frame, not the stationary
-time-series frame (no burn-in; the Gym shares this frame).
+(the separation principle) — the graded optimum never touches a latent.
+**Episode semantics:** rollouts start at rest (all values 0 before t=0) and run ``horizon`` steps
+in raw units — the control-episode frame, not the stationary time-series frame (no burn-in; the
+Gym shares this frame).
 
 **Objective:** drive the outcome to a target — minimise
 ``E[ Σ_t (outcome_t - target)² + cost·||a_t||² ]``. On a linear system this is finite-horizon LQ
