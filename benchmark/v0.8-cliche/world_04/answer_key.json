@@ -1,0 +1,37 @@
+{
+  "edges": [
+    [
+      "defect_rate",
+      "on_time_delivery"
+    ],
+    [
+      "line_speed_setting",
+      "defect_rate"
+    ],
+    [
+      "line_speed_setting",
+      "throughput"
+    ],
+    [
+      "machine_health",
+      "defect_rate"
+    ],
+    [
+      "machine_health",
+      "throughput"
+    ],
+    [
+      "maintenance_freq",
+      "machine_health"
+    ],
+    [
+      "supply_shock",
+      "defect_rate"
+    ],
+    [
+      "throughput",
+      "on_time_delivery"
+    ]
+  ],
+  "confounded": []
+}

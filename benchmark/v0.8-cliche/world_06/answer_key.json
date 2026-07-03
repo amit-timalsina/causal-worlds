@@ -1,0 +1,38 @@
+{
+  "edges": [
+    [
+      "courier_dispatch",
+      "sla_compliance"
+    ],
+    [
+      "package_volume",
+      "route_density"
+    ],
+    [
+      "package_volume",
+      "sla_compliance"
+    ],
+    [
+      "peak_hours",
+      "sla_compliance"
+    ],
+    [
+      "peak_hours",
+      "traffic_level"
+    ],
+    [
+      "route_density",
+      "traffic_level"
+    ],
+    [
+      "traffic_level",
+      "sla_compliance"
+    ]
+  ],
+  "confounded": [
+    [
+      "courier_dispatch",
+      "package_volume"
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "edges": [
+    [
+      "agents_staffed",
+      "resolution_time"
+    ],
+    [
+      "automation_coverage",
+      "resolution_time"
+    ],
+    [
+      "csat_score",
+      "customer_churn"
+    ],
+    [
+      "peak_season",
+      "resolution_time"
+    ],
+    [
+      "peak_season",
+      "ticket_inflow"
+    ],
+    [
+      "resolution_time",
+      "csat_score"
+    ],
+    [
+      "resolution_time",
+      "customer_churn"
+    ],
+    [
+      "ticket_inflow",
+      "resolution_time"
+    ]
+  ],
+  "confounded": [
+    [
+      "csat_score",
+      "ticket_inflow"
+    ]
+  ]
+}

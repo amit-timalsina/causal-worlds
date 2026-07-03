@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "world_00",
+    "admitted": true,
+    "prompt": "A regional coffee chain with weekend demand swings, loyalty pricing, and variable supplier lead times.",
+    "attempts": 1,
+    "difficulty": 0.0,
+    "faithfulness": 1.0,
+    "directed_shd": 1,
+    "f1": 0.9090909090909091
+  },
+  {
+    "slug": "world_01",
+    "admitted": true,
+    "prompt": "A hospital emergency department: triage staffing, patient inflow, bed availability, and wait times.",
+    "attempts": 1,
+    "difficulty": 0.33333333333333337,
+    "faithfulness": 1.0,
+    "directed_shd": 1,
+    "f1": 0.923076923076923
+  },
+  {
+    "slug": "world_02",
+    "admitted": true,
+    "prompt": "A ride-hailing marketplace with surge pricing, driver supply, rider demand, and cancellations.",
+    "attempts": 1,
+    "difficulty": 0.26315789473684226,
+    "faithfulness": 1.0,
+    "directed_shd": 1,
+    "f1": 0.9411764705882353
+  },
+  {
+    "slug": "world_03",
+    "admitted": true,
+    "prompt": "A solar microgrid with battery storage, dynamic tariffs, weather swings, and household load.",
+    "attempts": 1,
+    "difficulty": 0.5789473684210527,
+    "faithfulness": 1.0,
+    "directed_shd": 1,
+    "f1": 0.923076923076923
+  },
+  {
+    "slug": "world_04",
+    "admitted": true,
+    "prompt": "A contract manufacturing line: machine maintenance, throughput, defect rate, and on-time delivery.",
+    "attempts": 2,
+    "difficulty": 0.17647058823529405,
+    "faithfulness": 1.0,
+    "directed_shd": 2,
+    "f1": 0.875
+  },
+  {
+    "slug": "world_05",
+    "admitted": true,
+    "prompt": "A SaaS support desk: ticket inflow, staffing, automation coverage, and customer churn.",
+    "attempts": 1,
+    "difficulty": 0.17647058823529405,
+    "faithfulness": 0.9,
+    "directed_shd": 2,
+    "f1": 0.875
+  },
+  {
+    "slug": "world_06",
+    "admitted": true,
+    "prompt": "A last-mile delivery network: courier dispatch, traffic, package volume, and delivery SLA.",
+    "attempts": 1,
+    "difficulty": 0.3749999999999999,
+    "faithfulness": 0.9,
+    "directed_shd": 1,
+    "f1": 0.923076923076923
+  },
+  {
+    "slug": "world_07",
+    "admitted": true,
+    "prompt": "A boutique hotel with dynamic room pricing, seasonal events, occupancy, and review scores.",
+    "attempts": 1,
+    "difficulty": 0.11111111111111116,
+    "faithfulness": 1.0,
+    "directed_shd": 1,
+    "f1": 0.9411764705882353
+  },
+  {
+    "slug": "world_08",
+    "admitted": true,
+    "prompt": "A grocery cold chain: refrigeration setpoints, energy cost, spoilage, and stockouts.",
+    "attempts": 1,
+    "difficulty": 0.33333333333333337,
+    "faithfulness": 0.95,
+    "directed_shd": 1,
+    "f1": 0.888888888888889
+  },
+  {
+    "slug": "world_09",
+    "admitted": true,
+    "prompt": "A call-center workforce plan: shift scheduling, call volume, average handle time, and abandonment.",
+    "attempts": 1,
+    "difficulty": 0.23076923076923084,
+    "faithfulness": 1.0,
+    "directed_shd": 1,
+    "f1": 0.9090909090909091
+  },
+  {
+    "slug": "world_10",
+    "admitted": true,
+    "prompt": "A bike-share network: station rebalancing, dynamic pricing, weather, dock availability, and churn.",
+    "attempts": 1,
+    "difficulty": 0.3333333333333335,
+    "faithfulness": 1.0,
+    "directed_shd": 2,
+    "f1": 0.8571428571428571
+  },
+  {
+    "slug": "world_11",
+    "admitted": true,
+    "prompt": "A wastewater treatment plant: aeration control, inflow load, energy use, and effluent quality.",
+    "attempts": 1,
+    "difficulty": 0.07692307692307698,
+    "faithfulness": 1.0,
+    "directed_shd": 1,
+    "f1": 0.923076923076923
+  }
+]

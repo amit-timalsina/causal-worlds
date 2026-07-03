@@ -1,0 +1,46 @@
+{
+  "edges": [
+    [
+      "cancellations",
+      "completed_rides"
+    ],
+    [
+      "driver_supply",
+      "completed_rides"
+    ],
+    [
+      "driver_supply",
+      "wait_time"
+    ],
+    [
+      "peak_event",
+      "cancellations"
+    ],
+    [
+      "rider_demand",
+      "completed_rides"
+    ],
+    [
+      "rider_demand",
+      "wait_time"
+    ],
+    [
+      "surge_multiplier",
+      "cancellations"
+    ],
+    [
+      "surge_multiplier",
+      "driver_supply"
+    ],
+    [
+      "wait_time",
+      "cancellations"
+    ]
+  ],
+  "confounded": [
+    [
+      "driver_supply",
+      "rider_demand"
+    ]
+  ]
+}

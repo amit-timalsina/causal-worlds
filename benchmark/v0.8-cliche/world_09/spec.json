@@ -1,0 +1,158 @@
+{
+  "variables": [
+    {
+      "name": "agents_scheduled",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "call_volume",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "avg_handle_time",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "queue_wait",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "peak_regime",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "staffing_climate",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": true
+    },
+    {
+      "name": "abandonment_rate",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "agents_scheduled",
+      "terms": [
+        {
+          "parent": "staffing_climate",
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "call_volume",
+      "terms": [
+        {
+          "parent": "staffing_climate",
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "avg_handle_time",
+      "terms": [
+        {
+          "parent": "call_volume",
+          "coeff": 0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "queue_wait",
+      "terms": [
+        {
+          "parent": "agents_scheduled",
+          "coeff": -1.3,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "call_volume",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "avg_handle_time",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "peak_regime",
+      "regime_terms": [
+        {
+          "parent": "agents_scheduled",
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "call_volume",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "avg_handle_time",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "target": "abandonment_rate",
+      "terms": [
+        {
+          "parent": "queue_wait",
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    }
+  ],
+  "claim": {
+    "cause": "agents_scheduled",
+    "outcome": "abandonment_rate"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "variables": [
+    {
+      "name": "surge_multiplier",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "driver_supply",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "rider_demand",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "wait_time",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "cancellations",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "peak_event",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "completed_rides",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "city_attractiveness",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": true
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "driver_supply",
+      "terms": [
+        {
+          "parent": "surge_multiplier",
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "city_attractiveness",
+          "coeff": 1.1,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "rider_demand",
+      "terms": [
+        {
+          "parent": "city_attractiveness",
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "wait_time",
+      "terms": [
+        {
+          "parent": "rider_demand",
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "driver_supply",
+          "coeff": -1.1,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "cancellations",
+      "terms": [
+        {
+          "parent": "wait_time",
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "surge_multiplier",
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "peak_event",
+      "regime_terms": [
+        {
+          "parent": "wait_time",
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "surge_multiplier",
+          "coeff": -0.9,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "target": "completed_rides",
+      "terms": [
+        {
+          "parent": "rider_demand",
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "driver_supply",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "cancellations",
+          "coeff": -1.2,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    }
+  ],
+  "claim": {
+    "cause": "surge_multiplier",
+    "outcome": "completed_rides"
+  }
+}

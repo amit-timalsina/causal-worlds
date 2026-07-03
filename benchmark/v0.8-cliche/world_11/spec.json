@@ -1,0 +1,149 @@
+{
+  "variables": [
+    {
+      "name": "aeration_rate",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "inflow_load",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "energy_use",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "effluent_quality",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "dissolved_oxygen",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "storm_event",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "catchment_activity",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": true
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "inflow_load",
+      "terms": [
+        {
+          "parent": "catchment_activity",
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "storm_event",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "dissolved_oxygen",
+      "terms": [
+        {
+          "parent": "aeration_rate",
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "inflow_load",
+          "coeff": -0.8,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "energy_use",
+      "terms": [
+        {
+          "parent": "aeration_rate",
+          "coeff": 1.5,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "catchment_activity",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "effluent_quality",
+      "terms": [
+        {
+          "parent": "dissolved_oxygen",
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "inflow_load",
+          "coeff": -0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "storm_event",
+      "regime_terms": [
+        {
+          "parent": "dissolved_oxygen",
+          "coeff": -0.9,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "inflow_load",
+          "coeff": -0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    }
+  ],
+  "claim": {
+    "cause": "aeration_rate",
+    "outcome": "effluent_quality"
+  }
+}

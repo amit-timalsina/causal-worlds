@@ -1,0 +1,152 @@
+{
+  "variables": [
+    {
+      "name": "rebalancing_effort",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "dynamic_price",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "weather_quality",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "dock_availability",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "ride_demand",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "peak_regime",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "rider_churn",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "local_events",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": true
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "dock_availability",
+      "terms": [
+        {
+          "parent": "rebalancing_effort",
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "ride_demand",
+          "coeff": -0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "ride_demand",
+      "terms": [
+        {
+          "parent": "weather_quality",
+          "coeff": 1.1,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "local_events",
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "dynamic_price",
+          "coeff": -0.9,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "rider_churn",
+      "terms": [
+        {
+          "parent": "dock_availability",
+          "coeff": -1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "dynamic_price",
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "local_events",
+          "coeff": -0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "peak_regime",
+      "regime_terms": [
+        {
+          "parent": "dock_availability",
+          "coeff": -1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "dynamic_price",
+          "coeff": -0.7,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "local_events",
+          "coeff": -0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    }
+  ],
+  "claim": {
+    "cause": "dynamic_price",
+    "outcome": "rider_churn"
+  }
+}

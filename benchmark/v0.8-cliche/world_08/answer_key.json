@@ -1,0 +1,30 @@
+{
+  "edges": [
+    [
+      "fridge_setpoint",
+      "energy_cost"
+    ],
+    [
+      "fridge_setpoint",
+      "spoilage_rate"
+    ],
+    [
+      "peak_demand_season",
+      "energy_cost"
+    ],
+    [
+      "peak_demand_season",
+      "stockout_rate"
+    ],
+    [
+      "restock_frequency",
+      "stockout_rate"
+    ]
+  ],
+  "confounded": [
+    [
+      "spoilage_rate",
+      "stockout_rate"
+    ]
+  ]
+}

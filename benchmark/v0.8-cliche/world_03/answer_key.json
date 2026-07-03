@@ -1,0 +1,38 @@
+{
+  "edges": [
+    [
+      "battery_charge_rate",
+      "battery_soc"
+    ],
+    [
+      "battery_charge_rate",
+      "grid_stability"
+    ],
+    [
+      "battery_soc",
+      "grid_stability"
+    ],
+    [
+      "household_load",
+      "grid_stability"
+    ],
+    [
+      "season_regime",
+      "grid_stability"
+    ],
+    [
+      "solar_output",
+      "battery_soc"
+    ],
+    [
+      "tariff_price",
+      "household_load"
+    ]
+  ],
+  "confounded": [
+    [
+      "household_load",
+      "solar_output"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "edges": [
+    [
+      "dock_availability",
+      "rider_churn"
+    ],
+    [
+      "dynamic_price",
+      "ride_demand"
+    ],
+    [
+      "dynamic_price",
+      "rider_churn"
+    ],
+    [
+      "peak_regime",
+      "rider_churn"
+    ],
+    [
+      "rebalancing_effort",
+      "dock_availability"
+    ],
+    [
+      "ride_demand",
+      "dock_availability"
+    ],
+    [
+      "weather_quality",
+      "ride_demand"
+    ]
+  ],
+  "confounded": [
+    [
+      "ride_demand",
+      "rider_churn"
+    ]
+  ]
+}

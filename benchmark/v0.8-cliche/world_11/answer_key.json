@@ -1,0 +1,38 @@
+{
+  "edges": [
+    [
+      "aeration_rate",
+      "dissolved_oxygen"
+    ],
+    [
+      "aeration_rate",
+      "energy_use"
+    ],
+    [
+      "dissolved_oxygen",
+      "effluent_quality"
+    ],
+    [
+      "inflow_load",
+      "dissolved_oxygen"
+    ],
+    [
+      "inflow_load",
+      "effluent_quality"
+    ],
+    [
+      "storm_event",
+      "effluent_quality"
+    ],
+    [
+      "storm_event",
+      "inflow_load"
+    ]
+  ],
+  "confounded": [
+    [
+      "energy_use",
+      "inflow_load"
+    ]
+  ]
+}

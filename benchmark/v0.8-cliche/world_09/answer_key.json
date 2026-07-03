@@ -1,0 +1,34 @@
+{
+  "edges": [
+    [
+      "agents_scheduled",
+      "queue_wait"
+    ],
+    [
+      "avg_handle_time",
+      "queue_wait"
+    ],
+    [
+      "call_volume",
+      "avg_handle_time"
+    ],
+    [
+      "call_volume",
+      "queue_wait"
+    ],
+    [
+      "peak_regime",
+      "queue_wait"
+    ],
+    [
+      "queue_wait",
+      "abandonment_rate"
+    ]
+  ],
+  "confounded": [
+    [
+      "agents_scheduled",
+      "call_volume"
+    ]
+  ]
+}

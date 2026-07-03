@@ -1,0 +1,173 @@
+{
+  "variables": [
+    {
+      "name": "room_price",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "marketing_spend",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "peak_season",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "local_event",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "occupancy",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "review_score",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "revenue",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "destination_appeal",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": true
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "room_price",
+      "terms": [
+        {
+          "parent": "destination_appeal",
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "peak_season",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "occupancy",
+      "terms": [
+        {
+          "parent": "room_price",
+          "coeff": -1.1,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "marketing_spend",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "local_event",
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "peak_season",
+      "regime_terms": [
+        {
+          "parent": "room_price",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "marketing_spend",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "local_event",
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "target": "review_score",
+      "terms": [
+        {
+          "parent": "destination_appeal",
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "occupancy",
+          "coeff": -0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "revenue",
+      "terms": [
+        {
+          "parent": "occupancy",
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "room_price",
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "review_score",
+          "coeff": 0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    }
+  ],
+  "claim": {
+    "cause": "room_price",
+    "outcome": "revenue"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "variables": [
+    {
+      "name": "loyalty_discount",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "supplier_lead_time",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "weekend",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "foot_traffic",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "bean_freshness",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "cups_sold",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "local_prosperity",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": true
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "loyalty_discount",
+      "terms": [
+        {
+          "parent": "local_prosperity",
+          "coeff": 1.1,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "foot_traffic",
+      "terms": [
+        {
+          "parent": "local_prosperity",
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "weekend",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "bean_freshness",
+      "terms": [
+        {
+          "parent": "supplier_lead_time",
+          "coeff": -1.2,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "cups_sold",
+      "terms": [
+        {
+          "parent": "loyalty_discount",
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "foot_traffic",
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "bean_freshness",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "weekend",
+      "regime_terms": [
+        {
+          "parent": "loyalty_discount",
+          "coeff": -0.8,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "foot_traffic",
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "bean_freshness",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    }
+  ],
+  "claim": {
+    "cause": "loyalty_discount",
+    "outcome": "cups_sold"
+  }
+}

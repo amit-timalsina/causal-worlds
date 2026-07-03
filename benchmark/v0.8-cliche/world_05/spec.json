@@ -1,0 +1,167 @@
+{
+  "variables": [
+    {
+      "name": "automation_coverage",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "agents_staffed",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "ticket_inflow",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "peak_season",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "resolution_time",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "csat_score",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "customer_churn",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "product_complexity",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": true
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "ticket_inflow",
+      "terms": [
+        {
+          "parent": "product_complexity",
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "peak_season",
+          "coeff": 1.1,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "resolution_time",
+      "terms": [
+        {
+          "parent": "ticket_inflow",
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "agents_staffed",
+          "coeff": -1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "automation_coverage",
+          "coeff": -0.9,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "peak_season",
+      "regime_terms": [
+        {
+          "parent": "ticket_inflow",
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "agents_staffed",
+          "coeff": -1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "automation_coverage",
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "target": "csat_score",
+      "terms": [
+        {
+          "parent": "resolution_time",
+          "coeff": -1.4,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "product_complexity",
+          "coeff": -0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "customer_churn",
+      "terms": [
+        {
+          "parent": "csat_score",
+          "coeff": -1.5,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "resolution_time",
+          "coeff": 0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    }
+  ],
+  "claim": {
+    "cause": "automation_coverage",
+    "outcome": "customer_churn"
+  }
+}

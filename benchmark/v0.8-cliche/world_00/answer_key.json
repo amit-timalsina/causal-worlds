@@ -1,0 +1,34 @@
+{
+  "edges": [
+    [
+      "bean_freshness",
+      "cups_sold"
+    ],
+    [
+      "foot_traffic",
+      "cups_sold"
+    ],
+    [
+      "loyalty_discount",
+      "cups_sold"
+    ],
+    [
+      "supplier_lead_time",
+      "bean_freshness"
+    ],
+    [
+      "weekend",
+      "cups_sold"
+    ],
+    [
+      "weekend",
+      "foot_traffic"
+    ]
+  ],
+  "confounded": [
+    [
+      "foot_traffic",
+      "loyalty_discount"
+    ]
+  ]
+}

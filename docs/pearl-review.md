@@ -223,6 +223,11 @@ agents learn "distrust semantics" while product-optimal agents should exploit th
 saw the symptom — T4 "rejects most intuitive prompts" (`docs/scope.md:182-184`) — and read it as a
 pass-rate problem; it is a validity problem.
 
+**Status: cliché stratum SHIPPED 2026-07-03** — `benchmark/v0.8-cliche/` (12 worlds,
+`--playground`); the F7 meter shows the two leaks are **orthogonal** (role-template F1 0.482
+cliché vs 0.435 anti-cliché — anti-cliché gating targets *name* guessability, not *role/template*
+guessability). Both strata reported separately; never mixed in one ranking.
+
 **Candidate fix (medium):** **stratify** instead of gate-only — publish a *cliché stratum*
 (priors valid; anti-circularity handled by scoring statistical discoverers + the prior-only meter as
 a covariate) alongside the *anti-cliché stratum*, and report both "uses priors well" and "survives

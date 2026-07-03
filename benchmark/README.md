@@ -38,8 +38,10 @@ block under `assumptions`; see `docs/pearl-review.md` F11):
   Markov condition holds by construction (Pearl, *Causality* Thm 1.4.1).
 - **Canonical latents** — every hidden variable is an exogenous root (`validate()` enforces this),
   so the derived answer-key is the latent projection of the spec.
-- **Additive Gaussian noise** — additivity is what makes rung-3 counterfactuals unique (closed-form
-  abduction); non-additive noise would break the answer-key.
+- **Additive noise** — additivity is the rung-3 red line: it makes counterfactuals unique
+  (closed-form abduction); non-additive noise would break the answer-key. The noise *family*
+  (gaussian default / laplace / uniform, variance-matched) is a declared per-world knob;
+  posterior counterfactuals are exact for all-Gaussian worlds.
 - **Faithfulness floor** — every declared edge induces |partial correlation| ≥ 0.05 (T3 gate).
 - **Acyclicity & stationarity** — the lag-0 graph is a DAG; feedback only through lags; explosive
   dynamics rejected.

@@ -1,0 +1,164 @@
+{
+  "variables": [
+    {
+      "name": "courier_dispatch",
+      "role": "controllable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "package_volume",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "traffic_level",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "route_density",
+      "role": "observable",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "peak_hours",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": false
+    },
+    {
+      "name": "regional_demand",
+      "role": "disturbance",
+      "noise_family": "gaussian",
+      "hidden": true
+    },
+    {
+      "name": "sla_compliance",
+      "role": "outcome",
+      "noise_family": "gaussian",
+      "hidden": false
+    }
+  ],
+  "mechanisms": [
+    {
+      "target": "package_volume",
+      "terms": [
+        {
+          "parent": "regional_demand",
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "courier_dispatch",
+      "terms": [
+        {
+          "parent": "regional_demand",
+          "coeff": 1.1,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "traffic_level",
+      "terms": [
+        {
+          "parent": "peak_hours",
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "route_density",
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "route_density",
+      "terms": [
+        {
+          "parent": "package_volume",
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": null,
+      "regime_terms": null
+    },
+    {
+      "target": "sla_compliance",
+      "terms": [
+        {
+          "parent": "courier_dispatch",
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "traffic_level",
+          "coeff": -0.8,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "package_volume",
+          "coeff": -0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ],
+      "noise_scale": 0.3,
+      "noise_family": "gaussian",
+      "regime": "peak_hours",
+      "regime_terms": [
+        {
+          "parent": "courier_dispatch",
+          "coeff": -0.7,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "traffic_level",
+          "coeff": -1.1,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "package_volume",
+          "coeff": -0.6,
+          "lag": 0,
+          "transform": "identity"
+        }
+      ]
+    }
+  ],
+  "claim": {
+    "cause": "courier_dispatch",
+    "outcome": "sla_compliance"
+  }
+}

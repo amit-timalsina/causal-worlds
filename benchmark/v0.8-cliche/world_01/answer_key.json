@@ -1,0 +1,33 @@
+{
+  "edges": [
+    [
+      "bed_availability",
+      "wait_time"
+    ],
+    [
+      "patient_inflow",
+      "bed_availability"
+    ],
+    [
+      "patient_inflow",
+      "triage_throughput"
+    ],
+    [
+      "patient_inflow",
+      "wait_time"
+    ],
+    [
+      "surge_regime",
+      "triage_throughput"
+    ],
+    [
+      "triage_staff",
+      "triage_throughput"
+    ],
+    [
+      "triage_throughput",
+      "wait_time"
+    ]
+  ],
+  "confounded": []
+}
