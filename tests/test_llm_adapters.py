@@ -9,7 +9,7 @@ without importing ``instructor`` or making a network call.
 import pytest
 
 from causal_worlds import worlds
-from causal_worlds.author import ClaudeAuthor
+from causal_worlds.author import ClaudeAuthor, randomized_target
 from causal_worlds.judge import GeminiJudge, _Edge, _Faithfulness, _Prior
 from causal_worlds.serde import WorldSpecModel
 
@@ -160,3 +160,10 @@ def test_judge_gives_up_after_exhausting_transient_retries():
     with pytest.raises(RuntimeError, match="503"):
         judge.faithfulness("a coffee chain", worlds.get("coffee"))
     assert calls["n"] == 3  # initial attempt + 2 retries
+
+
+def test_randomized_target_is_seed_deterministic_and_varies_across_seeds():
+    # F7 remedy: the batch template is reproducible per seed and different across seeds.
+    assert randomized_target(7) == randomized_target(7)
+    assert randomized_target(7) != randomized_target(8)
+    assert "OVERRIDE" in randomized_target(7)

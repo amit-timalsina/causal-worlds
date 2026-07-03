@@ -20,7 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from causal_worlds.admission import check_faithfulness, is_nontrivial
+from causal_worlds.admission import check_faithfulness, identity_shaped, is_nontrivial
 from causal_worlds.anonymize import anonymize_spec
 from causal_worlds.discover import InterventionalCiDiscoverer
 from causal_worlds.evaluation import Report, TemporalReport, directed_shd, f1, score, temporal_score
@@ -169,6 +169,13 @@ def run_gates(  # noqa: PLR0911, PLR0913 — one return per gate outcome; keywor
     faith = check_faithfulness(spec)
     if not faith.faithful:
         return GateReport(admitted=False, reason=f"T3 {faith.reason}", null_shd=0.0, grade=None)
+    disguised = identity_shaped(spec)
+    if disguised:
+        reason = (
+            f"T3 undeclared identity: {list(disguised)} are deterministic in disguise "
+            "(R2 >= 0.999) — declare kind='identity' with noise_scale=0, or give them real noise"
+        )
+        return GateReport(admitted=False, reason=reason, null_shd=0.0, grade=None)
 
     # The reference grader is still run, but only to *report* its score on this independently-
     # admitted world, not to decide admission. The random-null is recorded for context.

@@ -160,3 +160,91 @@ def is_effect_identifiable(spec: WorldSpec, cause: str, outcome: str) -> bool:
             msg = f"{role} {name!r} is not an observed variable"
             raise ValueError(msg)
     return _identifiable(graph, frozenset({outcome}), frozenset({cause}))
+
+
+def _slot(name: str, t: int) -> str:
+    """The unrolled node label for variable ``name`` at episode step ``t``."""
+    return f"{name}@{t}"
+
+
+def _unrolled_admg(spec: WorldSpec, horizon: int) -> _Admg:
+    """The episodic unrolled ADMG over ``horizon`` steps (values before t=0 are at rest).
+
+    Directed edges follow the lags (``parent@t-lag -> target@t``); each hidden root draws fresh
+    noise every step, so the observed terms reading hidden ``h`` with lags ``l1, l2`` induce
+    bidirected edges between their slots at ``t+l1`` and ``t+l2`` (same draw, different arrival).
+    """
+    observed = [v.name for v in spec.variables if not v.hidden]
+    hidden = {v.name for v in spec.variables if v.hidden}
+    nodes = frozenset(_slot(name, t) for name in observed for t in range(horizon))
+
+    directed: set[Edge] = set()
+    readers_of_hidden: dict[tuple[str, int], set[tuple[str, int]]] = {}
+    for mechanism, term, t in (
+        (m, term, t)
+        for m in spec.mechanisms
+        for term in (*m.terms, *(m.regime_terms or ()))
+        for t in range(horizon)
+    ):
+        source_t = t - term.lag
+        if source_t < 0:
+            continue  # before the episode: at rest, no edge
+        if term.parent in hidden:
+            # the hidden draw at source_t reaches mechanism.target at t
+            readers_of_hidden.setdefault((term.parent, source_t), set()).add((mechanism.target, t))
+        else:
+            directed.add((_slot(term.parent, source_t), _slot(mechanism.target, t)))
+    for mechanism in spec.mechanisms:
+        if mechanism.regime is not None and mechanism.regime not in hidden:
+            for t in range(horizon):
+                directed.add((_slot(mechanism.regime, t), _slot(mechanism.target, t)))
+
+    bidirected: set[Pair] = set()
+    for readers in readers_of_hidden.values():
+        ordered = sorted(readers)
+        for i, (left, lt) in enumerate(ordered):
+            bidirected.update(
+                frozenset({_slot(left, lt), _slot(right, rt)}) for right, rt in ordered[i + 1 :]
+            )
+    return _Admg(nodes=nodes, directed=frozenset(directed), bidirected=frozenset(bidirected))
+
+
+def is_temporal_effect_identifiable(
+    spec: WorldSpec, cause: str, outcome: str, *, horizon: int = 6, at_step: int = 0
+) -> bool:
+    """Is P(outcome@end | do(cause@at_step)) identifiable in the episodic unrolled world?
+
+    The temporal counterpart of :func:`is_effect_identifiable`: the lagged spec is unrolled over
+    ``horizon`` steps in the episodic frame (at rest before t=0 — the same frame as
+    :mod:`causal_worlds.plans` and the Gym), each hidden root draws fresh noise per step (inducing
+    bidirected edges among the observed slots that read the same draw at different lags), and the
+    ID verdict runs on the unrolled ADMG. The query is the effect of the ``at_step`` intervention
+    on the final-step outcome.
+
+    Args:
+        spec: A valid temporal (or cross-sectional) world.
+        cause: The observed treatment variable.
+        outcome: The observed outcome variable.
+        horizon: Episode length to unroll (must exceed ``at_step``).
+        at_step: The step at which the intervention is applied.
+
+    Returns:
+        ``True`` iff P(outcome at the final step | do(cause at ``at_step``)) is identifiable.
+
+    Raises:
+        ValueError: Unknown variables, or ``at_step`` outside the horizon.
+    """
+    observed = {v.name for v in spec.variables if not v.hidden}
+    for role, name in (("cause", cause), ("outcome", outcome)):
+        if name not in observed:
+            msg = f"{role} {name!r} is not an observed variable"
+            raise ValueError(msg)
+    if not 0 <= at_step < horizon:
+        msg = f"at_step {at_step} must lie in [0, {horizon})"
+        raise ValueError(msg)
+    graph = _unrolled_admg(spec, horizon)
+    return _identifiable(
+        graph,
+        frozenset({_slot(outcome, horizon - 1)}),
+        frozenset({_slot(cause, at_step)}),
+    )

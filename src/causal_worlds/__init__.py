@@ -4,12 +4,13 @@ from causal_worlds._version import __version__
 from causal_worlds.admission import (
     FaithfulnessReport,
     check_faithfulness,
+    identity_shaped,
     is_nontrivial,
     population_covariance,
 )
 from causal_worlds.anonymize import anonymize_spec
 from causal_worlds.artifact import LoadedBundle, Provenance, load_bundle, save_bundle
-from causal_worlds.author import ClaudeAuthor, build_claude_author
+from causal_worlds.author import ClaudeAuthor, build_claude_author, randomized_target
 from causal_worlds.baselines import (
     BASELINES,
     BaselineResult,
@@ -105,11 +106,12 @@ from causal_worlds.fakes import FakeAuthor, FakeElicitor, FakeJudge, FakeTempora
 from causal_worlds.from_edges import WeightedEdge, world_from_edges
 from causal_worlds.gates import GateReport, run_gates
 from causal_worlds.generate import AdmittedWorld, NotAdmittedError, generate
-from causal_worlds.identify import is_effect_identifiable
+from causal_worlds.identify import is_effect_identifiable, is_temporal_effect_identifiable
 from causal_worlds.judge import GeminiJudge, build_gemini_judge
 from causal_worlds.mediation import MediationEffects, mediation_effects
 from causal_worlds.obs import LangfuseTracer, NullTracer, Tracer, build_langfuse_tracer
 from causal_worlds.plans import (
+    LqgPlan,
     OptimalPlan,
     PlanError,
     PlanObjective,
@@ -235,6 +237,7 @@ __all__ = [
     "LeverIdentifiability",
     "LoadedBundle",
     "LpcmciDiscoverer",
+    "LqgPlan",
     "Mechanism",
     "MechanismKind",
     "MediationEffects",
@@ -319,10 +322,12 @@ __all__ = [
     "grade_spec",
     "grade_temporal_spec",
     "has_nonlinear_terms",
+    "identity_shaped",
     "intervenable",
     "is_complete",
     "is_effect_identifiable",
     "is_nontrivial",
+    "is_temporal_effect_identifiable",
     "lever_effects",
     "load_bundle",
     "mediation_effects",
@@ -335,6 +340,7 @@ __all__ = [
     "posterior_counterfactual",
     "predict",
     "r2sortability",
+    "randomized_target",
     "regime_configs",
     "regime_optimal_policy",
     "regret_under_perturbation",

@@ -3,6 +3,34 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.46.0] — 2026-07-03
+
+**No loose ends.** Every follow-up thread from the Pearl review, closed:
+
+### Added
+- **LQG plans on hidden-state worlds** — `LqgPlan`: Kalman filtering over the *observed* history +
+  certainty-equivalence feedback (separation principle, exact for all-Gaussian worlds). Validated:
+  cost sits between the full-information oracle and the best open-loop schedule, recovers the
+  oracle's edge when a signal glimpses the hidden draw before it strikes, collapses to open-loop
+  when the signal is uninformative, equals the oracle exactly when noise-free — and a spy test
+  proves the graded optimum never touches a latent (the F2 trap stays closed).
+- **Temporal identifiability** — `is_temporal_effect_identifiable`: the ID verdict on the episodic
+  unrolled ADMG (hidden roots draw fresh noise per step; multi-lag arrivals induce cross-time
+  bidirected edges). Catches lagged hidden confounding the lag-0 projection *cannot see* (the two
+  arrivals never share a timestep); agrees with the static verdict on lag-free worlds.
+- **Undeclared-identity screen** — `identity_shaped(spec)`: closed-form population R² ≥ 0.999
+  flags a law that is an accounting identity in disguise; wired into the T3 gate (declared
+  identities are exempt). Grader-independent — better than the originally-planned LLM judge check.
+- **Batch-randomized author templates** — `randomized_target(seed)` + `causal-worlds benchmark
+  --template-seed N`: the template's distributional facts (variable count, confounder/flip counts,
+  coefficient and noise ranges) vary per batch from a seed the operator keeps private. The F7
+  anti-Goodhart remedy: the schema stays public, the batch distribution does not.
+
+### Closed by their nature
+- F5 axis-matching is an application step awaiting a real target domain (the declared axes + the
+  ranking sweep are the complete tool); the PyPI trusted-publisher registration remains the
+  documented 2-minute maintainer step.
+
 ## [0.45.0] — 2026-07-03
 
 **Sequential plans (F13 species 3) — the ladder of decisions is complete.** Fixed decisions

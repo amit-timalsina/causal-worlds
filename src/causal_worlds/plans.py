@@ -5,8 +5,10 @@ a world with carryover — today's lever value echoes into tomorrow's state, whi
 observes. Pearl §4.3-4.4: plans are strictly more powerful than fixed sequences, and grading them
 needs their own optimum, not the per-step one.
 
-**World class (fail loud outside it):** temporal (lagged) linear worlds with no hidden variables
-and no regime switches. **Episode semantics:** rollouts start at rest (all values 0 before t=0)
+**World class (fail loud outside it):** temporal (lagged) linear worlds with no regime
+switches. Hidden variables are supported when all noise is Gaussian: :class:`LqgPlan` runs a
+Kalman filter over the observed history and applies the same feedback gains to the filtered mean
+(the separation principle) — the graded optimum never touches a latent. **Episode semantics:** rollouts start at rest (all values 0 before t=0)
 and run ``horizon`` steps in raw units — the control-episode frame, not the stationary
 time-series frame (no burn-in; the Gym shares this frame).
 
@@ -89,6 +91,7 @@ class _Dynamics:
     noise_cov: FloatArray  # cov of w (top block only is nonzero)
     outcome_row: FloatArray  # e' selecting the outcome from the stacked state
     levers: tuple[str, ...]
+    observed: tuple[str, ...]  # observed variable names (the filter's measurement rows)
 
 
 def _require_plannable(spec: WorldSpec, objective: PlanObjective) -> None:
@@ -98,8 +101,16 @@ def _require_plannable(spec: WorldSpec, objective: PlanObjective) -> None:
         msg = "plans cover linear worlds only (nonlinear terms found)"
         raise PlanError(msg)
     if any(v.hidden for v in spec.variables):
-        msg = "plans cover fully observed worlds only (hidden state needs the LQG/Kalman step)"
-        raise PlanError(msg)
+        from causal_worlds.schema import NoiseFamily  # noqa: PLC0415 — avoid a module cycle
+
+        families = {v.noise_family for v in spec.variables} | {
+            m.noise_family for m in spec.mechanisms
+        }
+        if families != {NoiseFamily.GAUSSIAN}:
+            msg = (
+                "hidden-state plans need all-Gaussian noise (Kalman filtering is exact only there)"
+            )
+            raise PlanError(msg)
     if any(m.regime is not None for m in spec.mechanisms):
         msg = "plans cover regime-free worlds only (regime switches are the species-2 axis)"
         raise PlanError(msg)
@@ -162,6 +173,7 @@ def _compile(spec: WorldSpec, objective: PlanObjective) -> _Dynamics:
         noise_cov=noise_cov,
         outcome_row=outcome_row,
         levers=objective.levers,
+        observed=tuple(v.name for v in spec.variables if not v.hidden),
     )
 
 
@@ -191,7 +203,48 @@ def _stack_history(dynamics: _Dynamics, history: "Mapping[str, tuple[float, ...]
     return state
 
 
-def optimal_plan(spec: WorldSpec, objective: PlanObjective) -> OptimalPlan:
+@dataclass(frozen=True, slots=True)
+class LqgPlan:
+    """The hidden-state optimum: the LQR gains applied to the Kalman-filtered state.
+
+    Separation principle (exact for linear dynamics, quadratic cost, Gaussian noise): the optimal
+    action is the full-information feedback evaluated at the conditional mean of the state given
+    the OBSERVED history. ``plan_step`` replays its own past actions (they are a deterministic
+    function of the history) and runs the filter forward — no latent access anywhere, so grading
+    against this optimum never hits the F2 trap.
+    """
+
+    gains: tuple[FloatArray, ...]
+    offsets: tuple[FloatArray, ...]
+    dynamics: _Dynamics
+
+    def plan_step(self, t: int, history: "Mapping[str, tuple[float, ...]]") -> dict[str, float]:
+        """Certainty-equivalence action for step ``t`` from the observed history alone."""
+        dynamics = self.dynamics
+        rows = [dynamics.names.index(name) for name in dynamics.observed]
+        measure = np.zeros((len(rows), dynamics.transition.shape[0]))
+        for k, row in enumerate(rows):
+            measure[k, row] = 1.0
+
+        mean = np.zeros(dynamics.transition.shape[0])  # episodes start at rest: state known
+        cov = np.zeros_like(dynamics.transition)
+        for step in range(t + 1):
+            action = self.gains[step] @ mean + self.offsets[step]
+            if step == t:
+                return dict(zip(dynamics.levers, (float(a) for a in action), strict=True))
+            # predict through the known dynamics, then condition on that step's observations
+            mean = dynamics.transition @ mean + dynamics.control @ action
+            cov = dynamics.transition @ cov @ dynamics.transition.T + dynamics.noise_cov
+            seen = np.array([history[name][step] for name in dynamics.observed])
+            innovation_cov = measure @ cov @ measure.T
+            gain = cov @ measure.T @ np.linalg.pinv(innovation_cov)
+            mean = mean + gain @ (seen - measure @ mean)
+            cov = cov - gain @ measure @ cov
+        msg = "unreachable"  # pragma: no cover
+        raise AssertionError(msg)
+
+
+def optimal_plan(spec: WorldSpec, objective: PlanObjective) -> OptimalPlan | LqgPlan:
     """The exact finite-horizon optimum by backward dynamic programming (direct feedthrough).
 
     Minimises ``E[Σ (outcome_t - target)² + cost·||a_t||²]``. The step-``t`` action moves the
@@ -224,6 +277,8 @@ def optimal_plan(spec: WorldSpec, objective: PlanObjective) -> OptimalPlan:
         offsets.append(offset)
     gains.reverse()
     offsets.reverse()
+    if any(v.hidden for v in spec.variables):
+        return LqgPlan(gains=tuple(gains), offsets=tuple(offsets), dynamics=dynamics)
     return OptimalPlan(gains=tuple(gains), offsets=tuple(offsets), dynamics=dynamics)
 
 
@@ -253,7 +308,7 @@ def _rollout_cost(
     """One episode from rest; returns Σ (outcome - target)² + cost·||a||²."""
     n = len(dynamics.names)
     state = np.zeros(dynamics.transition.shape[0])
-    history: dict[str, list[float]] = {name: [] for name in dynamics.names}
+    history: dict[str, list[float]] = {name: [] for name in dynamics.observed}
     total = 0.0
     root = np.linalg.cholesky(dynamics.noise_cov[:n, :n] + 1e-12 * np.eye(n))
     for t in range(objective.horizon):
@@ -265,7 +320,8 @@ def _rollout_cost(
         outcome = float(dynamics.outcome_row @ state)
         total += (outcome - objective.target) ** 2 + objective.cost * float(action @ action)
         for i, name in enumerate(dynamics.names):
-            history[name].append(float(state[i]))
+            if name in history:
+                history[name].append(float(state[i]))
     return total
 
 
@@ -284,7 +340,7 @@ class _OpenLoop:
         return self._schedule[t]
 
 
-def _open_loop_schedule(plan: OptimalPlan, objective: PlanObjective) -> _OpenLoop:
+def _open_loop_schedule(plan: "OptimalPlan | LqgPlan", objective: PlanObjective) -> _OpenLoop:
     """The optimal plan unrolled on the noise-free trajectory — the best fixed schedule."""
     state = np.zeros(plan.dynamics.transition.shape[0])
     schedule: list[dict[str, float]] = []

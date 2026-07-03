@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from causal_worlds.schema import Mechanism, WorldSpec, answer_key
+from causal_worlds.schema import Mechanism, MechanismKind, Transform, WorldSpec, answer_key
 
 type FloatArray = np.ndarray
 
@@ -156,3 +156,36 @@ def is_nontrivial(spec: WorldSpec) -> bool:
     if not key.edges or possible == 0:
         return False
     return len(key.edges) / possible < 1.0
+
+
+_IDENTITY_R2 = 0.999  # a mechanism this deterministic is an identity in disguise (F4 screen)
+
+
+def identity_shaped(spec: WorldSpec) -> tuple[str, ...]:
+    """Undeclared-identity screen (F4): linear mechanisms that are deterministic in disguise.
+
+    A mechanism whose population R² exceeds ``0.999`` — its noise contributes under ~0.1% of its
+    variance — behaves like an accounting identity even though the author declared it a ``law``
+    with token noise. Such an equation should carry ``kind='identity'`` (and ``noise_scale=0``) so
+    ``do()`` is refused on it. Closed-form and grader-independent, like the T3 faithfulness check;
+    mechanisms with nonlinear terms are skipped (no closed-form covariance) and mechanisms already
+    declared ``identity`` are exempt (they are honest).
+
+    Returns:
+        The names of flagged targets, sorted — empty when the spec is clean.
+    """
+    names, cov = population_covariance(spec)
+    index = {name: i for i, name in enumerate(names)}
+    flagged: list[str] = []
+    for mechanism in spec.mechanisms:
+        if mechanism.kind is MechanismKind.IDENTITY:
+            continue  # declared honestly
+        if any(t.transform is not Transform.IDENTITY for t in mechanism.terms):
+            continue  # nonlinear: outside the closed-form screen
+        total = float(cov[index[mechanism.target], index[mechanism.target]])
+        if total <= 0.0:
+            continue
+        noise_share = mechanism.noise_scale**2 / total
+        if 1.0 - noise_share >= _IDENTITY_R2:
+            flagged.append(mechanism.target)
+    return tuple(sorted(flagged))

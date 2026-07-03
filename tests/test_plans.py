@@ -13,7 +13,7 @@ from causal_worlds.plans import (
     grade_plan,
     optimal_plan,
 )
-from causal_worlds.schema import Mechanism, Role, Term, Transform, Variable
+from causal_worlds.schema import Mechanism, NoiseFamily, Role, Term, Transform, Variable
 from causal_worlds.schema import WorldSpec as Spec
 
 
@@ -177,9 +177,9 @@ def test_out_of_class_worlds_are_refused() -> None:
     with pytest.raises(PlanError, match="linear"):
         optimal_plan(nonlinear, objective)
 
-    hidden = Spec(
+    hidden_non_gaussian = Spec(
         variables=(
-            Variable("H", Role.DISTURBANCE, hidden=True),
+            Variable("H", Role.DISTURBANCE, hidden=True, noise_family=NoiseFamily.LAPLACE),
             Variable("x", Role.CONTROLLABLE),
             Variable("y", Role.OUTCOME),
         ),
@@ -190,5 +190,5 @@ def test_out_of_class_worlds_are_refused() -> None:
             ),
         ),
     )
-    with pytest.raises(PlanError, match="observed"):
-        optimal_plan(hidden, objective)
+    with pytest.raises(PlanError, match="Kalman"):
+        optimal_plan(hidden_non_gaussian, objective)  # hidden state needs Gaussian exactness

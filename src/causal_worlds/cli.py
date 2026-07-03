@@ -290,15 +290,30 @@ def elicit(out: Path, seed: int = 0, *, playground: bool = False) -> None:
 
 
 @app.command()
-def benchmark(prompts_file: Path, out: Path, seed: int = 0, *, playground: bool = False) -> None:
+def benchmark(
+    prompts_file: Path,
+    out: Path,
+    seed: int = 0,
+    template_seed: int | None = None,
+    *,
+    playground: bool = False,
+) -> None:
     """Generate a benchmark set — one admitted world per prompt line in PROMPTS_FILE, under OUT.
 
     Pass --playground to author the CLICHE STRATUM (pearl-review F6): guessability never rejects,
     so semantic priors stay valid — each manifest is stamped anti_cliche=false. Report both strata
     separately; never mix them in one ranking.
+
+    Pass --template-seed N to randomize the author template's distributional facts for this batch
+    (variable count, confounder/flip counts, coefficient and noise ranges) — the F7 anti-Goodhart
+    remedy. Keep the seed private: the schema is public, the batch distribution should not be.
     """
     container = build_container()
     author, judge = _live(container)
+    if template_seed is not None:  # F7: batch-randomized template (keep the seed private)
+        from causal_worlds.author import build_claude_author  # noqa: PLC0415 — llm extra
+
+        author = build_claude_author(template_seed=template_seed)
     prompts = [
         line.strip()
         for line in prompts_file.read_text().splitlines()

@@ -12,6 +12,7 @@ The author is deliberately a *different model family* than the Gemini judge (see
 
 from __future__ import annotations
 
+import random
 from typing import TYPE_CHECKING, Any
 
 from causal_worlds.serde import WorldSpecModel
@@ -78,6 +79,33 @@ _COMPLEXITY = {
     "Name variables evocatively (real operational terms) so the misdirection is sharp, but the "
     "true mechanism follows the levers above, not the names or roles.",
 }
+
+
+def randomized_target(template_seed: int) -> str:
+    """A batch-seeded structure target — the F7 held-out-template remedy.
+
+    The fixed template (5-9 variables, ONE confounder, coefficients 0.5-2.0, noise 0.3) is public
+    in this repo, so a test-taker can fit the *generator* instead of doing discovery (the measured
+    leak floor: role/template guessing scores F1 0.435 with zero data). Randomizing the
+    distributional facts per batch — from a seed the operator keeps private — breaks that fit:
+    the *schema* stays public, the batch's *distribution* does not. Reproducible per seed.
+    """
+    rng = random.Random(template_seed)  # noqa: S311 — batch variety, not cryptography
+    n_low = rng.randint(4, 7)
+    n_high = n_low + rng.randint(2, 4)
+    confounders = rng.randint(0, 3)
+    flips = rng.randint(0, 2)
+    coeff_low = round(rng.uniform(0.3, 0.8), 1)
+    coeff_high = round(rng.uniform(1.2, 2.5), 1)
+    noise = round(rng.uniform(0.15, 0.6), 2)
+    return (
+        f"Structure target (randomized batch template): {n_low} to {n_high} variables; exactly "
+        f"{confounders} hidden confounder(s); exactly {flips} regime flip(s); coefficients "
+        f"roughly {coeff_low}-{coeff_high} in magnitude; noise_scale around {noise}. These "
+        "numbers OVERRIDE the defaults above for this batch."
+    )
+
+
 _TEMPORAL_CLAUSE = (
     "This is a TEMPORAL operation that evolves over time. Use lagged terms (set a term's 'lag' to "
     "1 or 2) for delayed effects, and give at least one variable an autoregressive term (its own "
@@ -100,12 +128,14 @@ _CLOSING = (
 )
 
 
-def _system(complexity: str, *, temporal: bool = False) -> str:
-    """Assemble the system brief for a complexity level (optionally temporal)."""
+def _system(complexity: str, *, temporal: bool = False, template_seed: int | None = None) -> str:
+    """Assemble the system brief for a complexity level (optionally temporal/randomized)."""
     if complexity not in _COMPLEXITY:
         msg = f"unknown complexity {complexity!r}; choose from {sorted(_COMPLEXITY)}"
         raise ValueError(msg)
     parts = [_SYSTEM_BASE, _COMPLEXITY[complexity]]
+    if template_seed is not None:
+        parts.append(randomized_target(template_seed))
     if temporal:
         parts.append(_TEMPORAL_CLAUSE)
     parts.append(_CLAIM_CLAUSE)
@@ -123,13 +153,14 @@ class ClaudeAuthor:
         *,
         complexity: str = "standard",
         temporal: bool = False,
+        template_seed: int | None = None,
         max_tokens: int = _MAX_TOKENS,
         max_retries: int = _MAX_RETRIES,
     ) -> None:
         """Store the client, model, and the system brief for the chosen complexity level."""
         self._client = client
         self._model = model
-        self._system = _system(complexity, temporal=temporal)
+        self._system = _system(complexity, temporal=temporal, template_seed=template_seed)
         self._max_tokens = max_tokens
         self._max_retries = max_retries
 
@@ -160,6 +191,7 @@ def build_claude_author(
     *,
     complexity: str = "standard",
     temporal: bool = False,
+    template_seed: int | None = None,
     api_key: str | None = None,
 ) -> ClaudeAuthor:  # pragma: no cover - real provider wiring, exercised only in live runs
     """Construct a live Claude author; needs the ``llm`` extra and an Anthropic API key in env."""
@@ -169,4 +201,6 @@ def build_claude_author(
     client = instructor.from_anthropic(
         Anthropic(api_key=api_key, timeout=_REQUEST_TIMEOUT_S, max_retries=_HTTP_RETRIES)
     )
-    return ClaudeAuthor(client, model, complexity=complexity, temporal=temporal)
+    return ClaudeAuthor(
+        client, model, complexity=complexity, temporal=temporal, template_seed=template_seed
+    )

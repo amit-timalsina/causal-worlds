@@ -1,9 +1,15 @@
 # Pearl review — findings & change candidates
 
 > **Status: EXECUTED (2026-07-03).** All thirteen findings closed or measured across eight
-> releases (v0.38.0-v0.45.0); per-finding statuses inline. Remaining open threads are listed in
-> each finding's status block (LQG/Kalman for hidden-state plans; temporal ID; judge-side
-> identity flagging; held-out author templates; matching F5's axes to a named target domain).
+> releases (v0.38.0-v0.45.0); per-finding statuses inline. **All follow-up threads closed 2026-07-03 (v0.46.0):** LQG/Kalman
+> plans on hidden-state worlds (separation principle; no latent access — the F2 trap stays
+> closed); temporal ID on the episodic unrolled ADMG (catches cross-time confounders the lag-0
+> projection cannot see); the undeclared-identity screen (closed-form R² ≥ 0.999, T3-wired — no
+> LLM needed); batch-randomized author templates (`--template-seed`, seed kept private — the F7
+> anti-Goodhart mechanism). F5's "match the axes to a target domain" is an *application step*
+> awaiting a real target domain, not missing machinery — building a matcher with no target would
+> violate the no-speculative-abstraction rule; the declared axes + sweep are the complete tool.
+> The one item only Amit can do: register the PyPI trusted publisher (RELEASING.md, ~2 minutes).
 > Originally: review findings (2026-07-03), input to planning. Not a plan, not a commitment — each
 > finding names its evidence, its grounding in Pearl's *Causality: Models, Reasoning, and Inference*
 > (2nd ed.), a failure mode, and a candidate fix with a size guess. Sequencing proposal at the end.
