@@ -242,6 +242,12 @@ randomized ranges per batch, and treating the template's distributional facts as
 (publish the *schema*, not the *distribution*). Add a "template-prior baseline" (a discoverer that
 only knows author.py) to *measure* how much the leak buys — measured, not asserted.
 
+**Leak MEASURED 2026-07-03** (`evals/f7-template-prior/measure.py`, all 86 committed worlds): a
+data-free guesser using only ROLES + the template's shape facts scores **mean F1 0.435** (peak
+0.875 on its best world) vs the reference grader's data-driven 0.912. Nearly half the benchmark's
+structure is readable from the repo without any data. Every published score should be read against
+this floor; the held-out/randomized-template work is the open remedy.
+
 ### F13. Rung 2 is atomic-only — no conditional policies, no sequential plans; the thesis skill is untested
 
 **The flaw.** Pearl Ch. 4 ("Actions, Plans, and Direct Effects") distinguishes three species of

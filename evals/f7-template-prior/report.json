@@ -1,0 +1,13 @@
+{
+  "n_worlds": 86,
+  "template_prior_mean_f1": {
+    "lever_to_outcome": 0.191,
+    "role_dense": 0.435
+  },
+  "template_prior_max_f1": {
+    "lever_to_outcome": 0.667,
+    "role_dense": 0.875
+  },
+  "reference_grader_mean_f1": 0.912,
+  "reading": "template_prior_mean_f1 is the data-free leak floor; the reference grader's data-driven F1 minus that floor is what discovery actually buys over reading the repo"
+}
