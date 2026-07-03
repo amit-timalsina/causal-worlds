@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from causal_worlds.schema import (
     Claim,
     Mechanism,
+    MechanismKind,
     NoiseFamily,
     Role,
     Term,
@@ -95,6 +96,14 @@ class MechanismModel(BaseModel):
             "uniform (bounded). Variance-matched: noise_scale is always the std."
         ),
     )
+    kind: MechanismKind = Field(
+        default=MechanismKind.LAW,
+        description=(
+            "What the equation IS: 'law' (autonomous mechanism, default), 'identity' "
+            "(deterministic accounting relation — noise_scale must be 0; do() is refused), or "
+            "'policy' (a decision rule; honesty label)."
+        ),
+    )
     regime: str | None = Field(
         default=None,
         description=(
@@ -121,6 +130,7 @@ class MechanismModel(BaseModel):
             regime=self.regime,
             regime_terms=regime_terms,
             noise_family=self.noise_family,
+            kind=self.kind,
         )
 
 
@@ -184,6 +194,7 @@ class WorldSpecModel(BaseModel):
                     ],
                     noise_scale=mechanism.noise_scale,
                     noise_family=mechanism.noise_family,
+                    kind=mechanism.kind,
                     regime=mechanism.regime,
                     regime_terms=(
                         [

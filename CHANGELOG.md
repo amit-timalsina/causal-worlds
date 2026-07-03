@@ -3,6 +3,26 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.44.0] — 2026-07-03
+
+**The mechanism-kind ontology (F4): equations that aren't causal laws stop pretending to be.**
+Pearl §1.4/Ch. 5: `do()` is mechanism replacement, so it presupposes an autonomous mechanism —
+but operational prose is full of accounting identities (`profit = revenue − cost`) and decision
+policies (the Lucas critique). Now the spec can say which is which, and the machinery respects it.
+
+### Added
+- **`MechanismKind`** — `law` (default) / `identity` / `policy` on every mechanism; serde defaults
+  keep all existing bundles parsing unchanged.
+- **T1 rules** (`MechanismKindError`) — identities are deterministic (`noise_scale` must be 0);
+  a CONTROLLABLE lever cannot be identity-driven.
+- **`intervenable(spec)`** — first-class: observed variables minus identity targets. The substrate
+  refuses `do()` on identity targets (**`NonIntervenableError`** — there is no mechanism to
+  replace); the reference discoverer experiments only on the intervenable set, so an identity's
+  outgoing edges are inferred observationally (as they must be in reality).
+- **Posterior guard** — deterministic targets make the evidence degenerate; refused loudly.
+- Author prompt documents the kinds (mark accounting relations `identity`, decision rules
+  `policy`).
+
 ## [0.43.0] — 2026-07-03
 
 **The complete identifiability verdict (F3-large).** `causal_worlds.identify.is_effect_identifiable`

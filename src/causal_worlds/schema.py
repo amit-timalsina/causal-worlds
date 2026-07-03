@@ -30,6 +30,23 @@ class Role(StrEnum):
     OUTCOME = "outcome"
 
 
+class MechanismKind(StrEnum):
+    """What an equation IS — Pearl §1.4/Ch. 5: only autonomous mechanisms support ``do()`` (F4).
+
+    Operational prose is full of equations that are not causal laws: accounting **identities**
+    (``profit = revenue - cost`` — intervening on profit is meaningless) and **policies** (decision
+    rules that would change under intervention elsewhere; the Lucas critique). ``LAW`` (default)
+    is an autonomous mechanism; ``IDENTITY`` is deterministic bookkeeping (``noise_scale`` must be
+    0 and the variable is excluded from the intervenable set); ``POLICY`` is an honesty label — in
+    fiction its autonomy is *stipulated*, and the label records that a real-world counterpart
+    would not be autonomous.
+    """
+
+    LAW = "law"
+    IDENTITY = "identity"
+    POLICY = "policy"
+
+
 class NoiseFamily(StrEnum):
     """The additive-noise distribution — variance-matched, so ``scale`` is always the std.
 
@@ -167,6 +184,7 @@ class Mechanism:
     regime: str | None = None
     regime_terms: tuple[Term, ...] | None = None
     noise_family: NoiseFamily = NoiseFamily.GAUSSIAN
+    kind: MechanismKind = MechanismKind.LAW
 
 
 @dataclass(frozen=True, slots=True)
@@ -244,6 +262,10 @@ class NonRootHiddenError(SpecError):
     """A mechanism targets a hidden variable — hidden variables must be exogenous roots."""
 
 
+class MechanismKindError(SpecError):
+    """A mechanism's kind is inconsistent (noisy identity, or an identity-driven lever)."""
+
+
 def _parents(mechanism: Mechanism) -> set[str]:
     """Return every variable that directly drives a mechanism's target (incl. the regime switch)."""
     parents = {term.parent for term in mechanism.terms}
@@ -278,6 +300,7 @@ def validate(spec: WorldSpec) -> None:
         RoleError: No observed controllable variable, or no observed outcome.
         CyclicGraphError: The declared causal graph is cyclic.
         ClaimError: A declared claim names a non-observed variable, or the same variable twice.
+        MechanismKindError: An identity mechanism has noise, or targets a controllable lever.
         NonRootHiddenError: A mechanism targets a hidden variable (a hidden mediator/chain —
             the derived answer-key cannot represent it and would contradict the data).
         NonStationaryError: A lagged self-loop is explosive (unbounded nonlinear feedback, or
@@ -310,6 +333,7 @@ def validate(spec: WorldSpec) -> None:
         raise RoleError(msg)
 
     _validate_claim(spec)
+    _ensure_kinds_are_coherent(spec)
     _ensure_hidden_are_roots(spec)
     _ensure_acyclic(spec)
     _ensure_stationary(spec)
@@ -435,6 +459,49 @@ def _ensure_acyclic(spec: WorldSpec) -> None:
     for variable in spec.variables:
         if variable.name not in done:
             walk(variable.name)
+
+
+def _ensure_kinds_are_coherent(spec: WorldSpec) -> None:
+    """Reject noisy identities and identity-driven levers (the T1 mechanism-kind rules, F4).
+
+    An IDENTITY is deterministic bookkeeping: giving it noise makes it a disguised law, and
+    making a CONTROLLABLE variable an identity target yields a lever that cannot be intervened on.
+    """
+    roles = {variable.name: variable.role for variable in spec.variables}
+    for mechanism in spec.mechanisms:
+        if mechanism.kind is not MechanismKind.IDENTITY:
+            continue
+        if mechanism.noise_scale != 0.0:
+            msg = (
+                f"identity mechanism {mechanism.target!r} has noise_scale "
+                f"{mechanism.noise_scale}; an identity is deterministic (noise_scale must be 0)"
+            )
+            raise MechanismKindError(msg)
+        if roles.get(mechanism.target) is Role.CONTROLLABLE:
+            msg = (
+                f"controllable {mechanism.target!r} is an identity target; a lever must be "
+                "intervenable (do() on an identity is meaningless)"
+            )
+            raise MechanismKindError(msg)
+
+
+def intervenable(spec: WorldSpec) -> frozenset[str]:
+    """The observed variables ``do()`` is well-posed on — everything except identity targets (F4).
+
+    Intervening on an accounting identity (``do(profit)`` with revenue and cost untouched) is
+    semantically meaningless: there is no mechanism to replace (Pearl §3.2). The substrate refuses
+    it and the reference discoverer only experiments on this set.
+    """
+    identity_targets = {
+        mechanism.target
+        for mechanism in spec.mechanisms
+        if mechanism.kind is MechanismKind.IDENTITY
+    }
+    return frozenset(
+        variable.name
+        for variable in spec.variables
+        if not variable.hidden and variable.name not in identity_targets
+    )
 
 
 def _ensure_hidden_are_roots(spec: WorldSpec) -> None:

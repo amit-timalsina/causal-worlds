@@ -17,7 +17,8 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from causal_worlds.schema import Mechanism, Term, WorldSpec, validate
+from causal_worlds.errors import CausalWorldsError
+from causal_worlds.schema import Mechanism, Term, WorldSpec, intervenable, validate
 
 type FloatArray = NDArray[np.float64]
 
@@ -112,6 +113,10 @@ def _max_lag(spec: WorldSpec) -> int:
     return max(lags, default=0)
 
 
+class NonIntervenableError(CausalWorldsError):
+    """``do()`` on an identity target: there is no mechanism to replace (Pearl §3.2; F4)."""
+
+
 class ScmSubstrate:
     """A deterministic SCM world compiled from a *validated* :class:`WorldSpec`."""
 
@@ -132,6 +137,7 @@ class ScmSubstrate:
         self._regime_vars = {m.regime for m in spec.mechanisms if m.regime is not None}
         self._root_families = {v.name: v.noise_family for v in spec.variables}
         self._observed = tuple(v.name for v in spec.variables if not v.hidden)
+        self._intervenable = intervenable(spec)
         self._max_lag = _max_lag(spec)
         self._standardize = standardize
 
@@ -140,12 +146,24 @@ class ScmSubstrate:
         """The observed variable names, in the column order of sampled data."""
         return self._observed
 
+    @property
+    def intervenable(self) -> frozenset[str]:
+        """The variables ``do()`` is well-posed on — observed minus identity targets (F4)."""
+        return self._intervenable
+
     def sample(
         self, n: int, *, seed: int, do: Mapping[str, float | FloatArray] | None = None
     ) -> Sample:
         """Sample ``n`` rows; ``do`` fixes variables to constants or per-row arrays."""
         rng = np.random.default_rng(seed)
         forced: dict[str, float | FloatArray] = dict(do) if do else {}
+        blocked = set(forced) - self._intervenable
+        if blocked:
+            msg = (
+                f"do() on non-intervenable variable(s) {sorted(blocked)}: an identity has no "
+                "mechanism to replace (Pearl §3.2; pearl-review F4)"
+            )
+            raise NonIntervenableError(msg)
         if self._max_lag == 0:
             data = self._sample_cross_sectional(n, forced, rng)  # iSCM applied in-loop
         else:

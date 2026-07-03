@@ -121,6 +121,12 @@ def _require_supported(spec: WorldSpec) -> None:
     if has_nonlinear_terms(spec):
         msg = "posterior_counterfactual is closed-form for linear worlds only (nonlinear terms)"
         raise PosteriorError(msg)
+    if any(m.noise_scale == 0.0 for m in spec.mechanisms):
+        msg = (
+            "posterior_counterfactual needs every mechanism to carry noise: a deterministic "
+            "(identity) target makes the evidence degenerate"
+        )
+        raise PosteriorError(msg)
     families = {v.noise_family for v in spec.variables} | {m.noise_family for m in spec.mechanisms}
     if families != {NoiseFamily.GAUSSIAN}:
         msg = (

@@ -131,7 +131,7 @@ from causal_worlds.protocols import (
     TemporalDiscoverer,
     TemporalEdges,
 )
-from causal_worlds.sample import Sample, ScmSubstrate, build_substrate
+from causal_worlds.sample import NonIntervenableError, Sample, ScmSubstrate, build_substrate
 from causal_worlds.schema import (
     AnswerKey,
     Claim,
@@ -140,6 +140,7 @@ from causal_worlds.schema import (
     DanglingReferenceError,
     DuplicateMechanismError,
     Mechanism,
+    MechanismKind,
     NoiseFamily,
     NonRootHiddenError,
     NonStationaryError,
@@ -152,6 +153,7 @@ from causal_worlds.schema import (
     WorldSpec,
     answer_key,
     has_nonlinear_terms,
+    intervenable,
     temporal_answer_key,
     validate,
 )
@@ -224,8 +226,10 @@ __all__ = [
     "LoadedBundle",
     "LpcmciDiscoverer",
     "Mechanism",
+    "MechanismKind",
     "MediationEffects",
     "NoiseFamily",
+    "NonIntervenableError",
     "NonRootHiddenError",
     "NonStationaryError",
     "NonlinearControlError",
@@ -298,6 +302,7 @@ __all__ = [
     "grade_spec",
     "grade_temporal_spec",
     "has_nonlinear_terms",
+    "intervenable",
     "is_complete",
     "is_effect_identifiable",
     "is_nontrivial",

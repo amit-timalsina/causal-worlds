@@ -137,8 +137,13 @@ class InterventionalCiDiscoverer:
         # interventions drawn from `rng` (sharing a seed manufactures spurious correlations).
         binary_cols = _detect_binary(substrate.sample(self.n, seed=_draw_seed(rng)).data)
 
+        # Identity targets have no mechanism to replace (F4): only experiment where do() is
+        # well-posed. Substrates without the property (fakes, adapters) expose everything.
+        allowed: frozenset[str] = getattr(substrate, "intervenable", frozenset(names))
         do_data: dict[int, FloatArray] = {}
         for v in range(m):
+            if names[v] not in allowed:
+                continue
             values = _intervention_values(self.n, rng, binary=v in binary_cols)
             do_data[v] = substrate.sample(self.n, seed=_draw_seed(rng), do={names[v]: values}).data
 
@@ -151,8 +156,7 @@ def _reachability(
 ) -> dict[int, set[int]]:
     """Stage 1: ``w`` is a descendant of ``v`` iff ``do(v)`` moves ``w``."""
     descendants: dict[int, set[int]] = {v: set() for v in range(m)}
-    for v in range(m):
-        matrix = do_data[v]
+    for v, matrix in do_data.items():  # only experimented vars (identity targets carry no do-data)
         for w in range(m):
             if w != v and abs(_strat_effect(matrix, v, w, binary_cols)) >= _EDGE_R:
                 descendants[v].add(w)
@@ -168,8 +172,7 @@ def _direct_edges(
     """Stage 2: keep ``v -> w`` iff ``w`` depends on ``v`` given ``w``'s discovered ancestors."""
     m = len(names)
     edges: set[tuple[str, str]] = set()
-    for v in range(m):
-        matrix = do_data[v]
+    for v, matrix in do_data.items():  # identity targets: no do-data, so no outgoing claims
         for w in descendants[v]:
             ancestors = [u for u in range(m) if u not in (v, w) and w in descendants[u]]
             if abs(_strat_dep(matrix, v, w, ancestors, binary_cols)) >= _EDGE_R:

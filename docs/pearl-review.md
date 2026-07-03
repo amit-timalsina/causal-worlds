@@ -203,6 +203,15 @@ excluded from the intervenable set; the intervenable set becomes first-class (ro
 extend, don't fork); discoverers/graders only `do()` intervenables. Interim (small): an
 author-prompt + judge check that flags deterministic-identity-shaped mechanisms.
 
+**Status: core ontology DONE 2026-07-03** — `MechanismKind` (law default / identity / policy) on
+`Mechanism`; T1 rules (`MechanismKindError`: identities are deterministic, levers can't be
+identity-driven); `intervenable(spec)` first-class; the substrate refuses `do()` on identity
+targets (`NonIntervenableError` — Pearl §3.2: no mechanism to replace); the reference discoverer
+experiments only on the intervenable set (an identity's outgoing edges are observational-only, as
+they should be); posterior refuses deterministic targets (degenerate evidence); author prompt
+carries the kinds. Open: a judge check that *flags* identity-shaped prose the author failed to
+mark (needs LLM calls per world).
+
 ### F5. External validity: the ranking is measured on a narrow fictional slice, but is used to make real-world claims
 
 **The flaw.** Fiction is airtight for key-correctness (Ch. 7) — but `docs/scope.md:72-75` uses the
