@@ -42,8 +42,10 @@ bars. **External meaning was never our bar** — not for control, and *not for d
 answer-key is correct relative to the *declared* world, not to reality (§1 — fiction-first, no fidelity
 requirement). The **identical** logic yields a control answer-key: given a declared SCM, a declared **objective**
 (reward over outcome variables), and a declared **action space** (controllable variables + admissible ranges), the
-**optimal policy and the counterfactual outcomes are deterministic functions of the *known* mechanisms** — so they
-are **correct-by-construction**, exactly like the graph. Arbitrary magnitudes no more make a control benchmark
+**optimal policy and the counterfactual outcomes are deterministic functions of the *known* mechanisms** (for
+counterfactuals: of the mechanisms **plus the unit's full exogenous noise, hidden included** — so a *graded*
+rung-3 query must target the posterior counterfactual given observed evidence, not the latent-informed point;
+see [pearl-review.md](pearl-review.md) F2) — so they are **correct-by-construction**, exactly like the graph. Arbitrary magnitudes no more make a control benchmark
 "arbitrary" than arbitrary edges make the discovery benchmark arbitrary; in both cases the world *is* its own
 ground truth. The magnitude problem dissolves.
 
@@ -67,7 +69,10 @@ the known SCM:
 > (abduction recovers each unit's noise in closed form, then re-runs the SCM under `do` with that noise held
 > fixed). The control track is shipped (optimal-policy answer-key, `grade_control`, `regret_under_perturbation`,
 > Gym). Counterfactuals cover **both** cross-sectional units (`counterfactual`) and temporal trajectories
-> under a sustained intervention (`counterfactual_temporal`). All three rungs are live.
+> under a sustained intervention (`counterfactual_temporal`). All three rungs are live **as machinery** —
+> honest caveats (2026-07-03, [pearl-review.md](pearl-review.md)): rung-3 queries are not yet *graded* anywhere
+> (F8), and the control track grades **static** policies against per-regime optima over **finite observed**
+> regimes — conditional (state-dependent) policies and sequential plans are not yet scoreable (F13).
 
 The control **score** is **regret vs. the known optimum** and — the load-bearing one for the World Models thesis —
 **regret *under perturbation*** (does a policy *stay* near-optimal when the regime shifts?). That is precisely what
