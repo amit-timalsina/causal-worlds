@@ -3,6 +3,29 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.42.0] — 2026-07-03
+
+**The answer-key is now the exact latent-projection ADMG — the F1 soundness arc closes.** With
+F1a's invariant (hidden variables are exogenous roots) and exact mediator elimination in place,
+the full Verma–Pearl projection reduced to one remaining gap: **bows** (a pair that shares a
+hidden cause AND has a direct edge — Pearl §3.5, a cause confounded with its own effect).
+
+### Breaking
+- **`answer_key()` represents bows** — every shared-hidden-parent pair is listed in `confounded`,
+  including pairs with a direct edge (previously the confounding was silently dropped). Consumers
+  assuming pure-confounding-only should intersect with `edges` to distinguish.
+
+### Preserved (by design)
+- The **trap metric** (`confounded_reported` in `score` and `score_admg`) counts only *pure*
+  confounded pairs — a bow's correct edge claim is never penalized — so **all recorded grades
+  remain valid**. `score_admg.bidirected_f1` now credits correctly-asserted bows;
+  `structural_difficulty` counts the full bidirected set (a bow *is* difficulty).
+
+### Measured
+- `evals/f1b-refresh/`: **21 of 98 committed worlds carried 23 previously-unrepresented bows**;
+  all keys refreshed in place (directed edges asserted unchanged by the script), manifests
+  stamped `key_semantics: admg-v2`.
+
 ## [0.41.0] — 2026-07-03
 
 **Wave 3 part 1: the finer causal quantities.** Three Pearl-review items that extend grading past
