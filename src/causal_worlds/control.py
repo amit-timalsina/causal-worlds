@@ -316,13 +316,19 @@ class InterventionalController:
 
 
 # --------------------------------------------------------------------------- #
-# Observational identifiability (#27) — does a lever's effect on the outcome admit a
-# valid observational backdoor adjustment set? A *hidden* common cause of a lever and
-# the outcome makes the effect non-identifiable from any observational method; an
-# *observed* confounder is fixable by adjustment; a mediator must not be adjusted for.
-# This lets a harness split worlds into "observationally solvable" vs "interventions-required".
-# Operates on the contemporaneous (lag-0) causal graph the control optimum lives on.
+# Backdoor identifiability (#27) — does a lever's effect on the outcome admit a valid
+# observational BACKDOOR ADJUSTMENT set? Backdoor-adjustable is strictly narrower than
+# observationally identifiable: a front-door world (hidden lever-outcome confounder plus
+# lever -> mediator -> outcome, Pearl §3.5.2) is identifiable by the ID algorithm yet has no
+# backdoor set, so it reports identifiable=False here. A conservative adjustment-only
+# predicate, not a do-calculus decision procedure (docs/pearl-review.md, F3).
+# Cross-sectional only: lagged confounding is invisible to the lag-0 graph, so temporal
+# specs are refused (TemporalBackdoorError) rather than silently mis-judged.
 # --------------------------------------------------------------------------- #
+class TemporalBackdoorError(CausalWorldsError):
+    """The backdoor check covers lag-0 graphs only; a temporal spec would be silently mis-judged."""
+
+
 @dataclass(frozen=True, slots=True)
 class LeverIdentifiability:
     """Is a lever's outcome-effect recoverable from observational data by backdoor adjustment."""
@@ -391,19 +397,32 @@ def _d_connected(
     return y in reach
 
 
-def is_control_identifiable(
+def backdoor_identifiability(
     spec: WorldSpec, objective: ControlObjective
 ) -> dict[str, LeverIdentifiability]:
-    """Per lever, whether its outcome-effect is observationally identifiable by backdoor adjustment.
+    """Per lever, whether its outcome-effect admits observational **backdoor adjustment**.
 
-    Uses the complete adjustment criterion: identifiable iff the canonical observed adjustment set
-    (observed ancestors of lever and outcome, minus the lever's descendants and the lever/outcome
-    themselves) d-separates lever from outcome in the backdoor graph (lever out-edges removed). A
-    HIDDEN common cause of lever and outcome leaves an unblockable backdoor path, so it is not
-    identifiable; an OBSERVED confounder lands in the set; a MEDIATOR is a lever-descendant and is
-    excluded. Lets a harness split worlds into observationally-solvable vs interventions-required.
-    (Contemporaneous lag-0 structure.)
+    Complete for adjustment (not for identification): identifiable iff the canonical observed
+    adjustment set (observed ancestors of lever and outcome, minus the lever's descendants and the
+    lever/outcome themselves) d-separates lever from outcome in the backdoor graph (lever out-edges
+    removed). A HIDDEN common cause of lever and outcome leaves an unblockable backdoor path; an
+    OBSERVED confounder lands in the set; a MEDIATOR is a lever-descendant and is excluded.
+
+    **Scope caveats (pearl-review F3):** backdoor-adjustable ⊂ observationally identifiable — a
+    front-door world (Pearl §3.5.2) reports ``identifiable=False`` although the ID algorithm
+    identifies it; and only the contemporaneous lag-0 graph is analyzed, so temporal specs raise
+    :class:`TemporalBackdoorError` instead of being silently mis-judged under lagged confounding.
+
+    Raises:
+        TemporalBackdoorError: ``spec`` has any lagged term.
     """
+    if any(
+        term.lag > 0
+        for mechanism in spec.mechanisms
+        for term in (*mechanism.terms, *(mechanism.regime_terms or ()))
+    ):
+        msg = "backdoor_identifiability covers lag-0 graphs only; temporal specs are not supported"
+        raise TemporalBackdoorError(msg)
     nodes, hidden, parents, children = _lag0_graph(spec)
     observed = nodes - hidden
     out: dict[str, LeverIdentifiability] = {}
