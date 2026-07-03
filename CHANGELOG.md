@@ -3,6 +3,26 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.45.0] — 2026-07-03
+
+**Sequential plans (F13 species 3) — the ladder of decisions is complete.** Fixed decisions
+(species 1), if-then rules (species 2, v0.41.0), and now **plans**: actions conditioned on what
+earlier actions did, on worlds with carryover (Pearl §4.3-4.4).
+
+### Added
+- **`causal_worlds.plans`** — episodic linear temporal worlds (fully observed, regime-free;
+  everything else refused loudly): `optimal_plan` computes the exact finite-horizon LQ tracking
+  optimum by backward dynamic programming (direct feedthrough; time-varying affine feedback),
+  validated to 1e-6 against an independent least-squares solve. `grade_plan` +
+  `SequentialController` protocol: paired-rollout regret plus **`value_of_feedback`** — the
+  species-3 non-triviality signal (~0 without noise or carryover, flagged rather than silently
+  passed). Myopia measurably loses exactly when the lever acts with delay.
+
+### Still open
+- The **LQG/Kalman** step: plans on worlds with hidden state (refused loudly today); temporal ID;
+  the author-side world classes (carryover structure targets, front-door prompts) for benchmark
+  batches exercising the new machinery.
+
 ## [0.44.0] — 2026-07-03
 
 **The mechanism-kind ontology (F4): equations that aren't causal laws stop pretending to be.**
