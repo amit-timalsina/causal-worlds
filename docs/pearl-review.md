@@ -84,10 +84,27 @@ induces both bidirected edges (hidden common ancestors) *and directed edges* (hi
 directed paths). The key implements only a special case of the projection and never validates the
 special case's precondition.
 
-**Measured impact (2026-07-03, `evals/f1a-audit/audit.py`):** the flaw is not hypothetical —
-**26 of 84 committed benchmark bundles (~31%) contain a non-root hidden variable**, i.e. ship with
-a wrong answer key that every gate admitted (v0.2: 3/12 · v0.5: 8/35 · v0.6: 12/26 · v0.7: 3/11 ·). Disposition of the corrupted bundles (regenerate as a new benchmark version / repair
-keys via true projection / retract) is an **open decision** — outward-facing, needs Amit.
+**Measured impact (2026-07-03, `evals/f1a-audit/audit.py` + `repair.py`):**
+**27 of 84 committed benchmark bundles (~32%) contained a non-root hidden variable**
+(v0.2: 3/12 · v0.5: 8/35 · v0.6: 13/26 · v0.7: 3/11). Honest breakdown of the 31
+offending hidden variables:
+
+- **3 were genuine hidden mediators with parents** (v0.5/world_10 `ridership_demand`,
+  v0.6/world_09 `queue_pressure`, v0.6/world_28 `worker_fatigue`) — these three worlds **shipped
+  with wrong answer keys** (missing induced edges) that every gate admitted. The live F1 damage.
+- **28 (across 24 worlds) were noise-only declarations** — `Mechanism(target, terms=[])`, the
+  author LLM's idiom for giving a hidden root a custom `noise_scale`. Non-canonical form (rejected
+  by `validate()` since F1a, so the bundles no longer loaded), but their **answer keys were
+  correct all along**.
+
+**Disposition (decided with Amit, same day): repair by exact marginalization** — all were linearly
+consumed, so `eliminate_hidden_mediators` (`src/causal_worlds/project.py`) rewrote each bundle in
+place: composed direct edges + the mediator's noise as a genuine latent root (for noise-only
+declarations this reduces to normalizing them into true roots). Verified **pathwise** (same
+exogenous draw → identical observed values, with and without `do`; max |Δ| ≤ 3e-15 over 500 draws
+× 27 worlds), so every `data.npz` remains a valid sample. The 3 real-mediator worlds got corrected
+keys; all 27 pass T3 faithfulness; the reference discoverer was re-graded against the final keys
+(F1 0.75–1.00; per-manifest `repair` block). Audit now reports **0 corrupted**.
 
 **Candidate fixes:**
 
@@ -382,9 +399,10 @@ F1a (canonical latent form in `validate()` + regression tests) — **DONE 2026-0
 F8-docs + F13-docs (scope.md wording: posterior counterfactuals; rung-3 grading open; control
 grades *static* policies over *finite observed* regimes) — **DONE 2026-07-03** · F3-small (rename
 to backdoor-identifiability, temporal guard) — open · F11 (manifest assumptions block, incl. the
-additive-noise red line) — open · **NEW (from the F1a audit): decide disposition of the 26
-corrupted committed bundles** (regenerate / repair / retract) — needs Amit. After Wave 1,
-correct-by-construction is *true again* and nothing in the docs overclaims.
+additive-noise red line) — open · disposition of the 27 corrupted committed bundles — **DONE
+2026-07-03: all repaired in place by exact marginalization** (`project.py` + `repair.py`,
+pathwise-verified; see F1's measured-impact block). After Wave 1, correct-by-construction is
+*true again* and nothing in the docs overclaims.
 
 **Wave 2 — make the benchmark grade what it preaches (medium, weeks):**
 F2 (posterior-counterfactual module) → F8 (rung-3 grading) · F9 (interventional-query scoring) ·
