@@ -3,6 +3,36 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.41.0] — 2026-07-03
+
+**Wave 3 part 1: the finer causal quantities.** Three Pearl-review items that extend grading past
+"total effect + directed graph" into the distinctions the book is built on — conditional policies
+(Ch. 4), bidirected structure (§2.6/§3.5), and mediation (§4.5). All closed-form on the existing
+linear world class; no benchmark regeneration.
+
+### Added
+- **Conditional policies (F13, species 2)** — `optimal_conditional_policy` (the exact per-regime
+  optimum, `regime → levers`) and `grade_conditional_control` (mean regret vs the regime-aware
+  optimum, plus `value_of_adaptation` = best-conditional − best-static). Closes the species-1→2
+  gap for observed regimes — Pearl proves a conditional policy `do(u = g(regime))` strictly
+  dominates any fixed vector, and that *is* the product's stay-optimal-under-shift skill. A world
+  with ~0 value-of-adaptation is flagged as unable to test adaptation, not silently passed.
+- **ADMG / bidirected scoring (F10)** — `score_admg` grades directed **and** bidirected edges: a
+  latent-aware method (FCI, LPCMCI) is now *credited* for correctly asserting `X <-> Y`
+  (`bidirected_f1`, `joint_f1`), not merely spared the causal-claim penalty. New `LatentDiscoverer`
+  protocol (`recover_admg → (directed, bidirected)`) and `grade_admg`; `BaselineResult` already
+  carried `.bidirected`, so the latent-aware baselines plug straight in.
+- **Mediation (F12)** — `mediation_effects(spec, cause, outcome)` splits a cause's total effect
+  into `direct` (the cause→outcome edge) and `indirect` (through mediators), exact path analysis on
+  linear worlds, regime-marginalised. The rung-2.5 quantity that distinguishes right-wiring-wrong-
+  reason from right-mechanism. Nonlinear worlds refused.
+
+### Still open (Wave 3 remainder, larger)
+- **F1b** — full transitive latent projection (bows: confounding behind a direct edge still drops
+  from the key); **F3-large** — the ID algorithm / front-door stratum; **F4** — the mechanism-kind
+  ontology (law/identity/policy + intervenable set); species-3 sequential plans (LQR/LQG). These
+  are genuine research-flavored rebuilds, each meriting focused work.
+
 ## [0.40.0] — 2026-07-03
 
 **Validity wave: the benchmark now measures how far its own claims travel.** Wave 2 remainder of
