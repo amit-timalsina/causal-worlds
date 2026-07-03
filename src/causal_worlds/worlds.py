@@ -129,10 +129,34 @@ def _braking() -> WorldSpec:
     return WorldSpec(variables=variables, mechanisms=mechanisms)
 
 
+def _tobacco() -> WorldSpec:
+    """Pearl's front-door flagship (§3.5.2): the world class only the ID algorithm can vouch for.
+
+    ``habit`` (hidden) confounds smoking and cancer, so no backdoor adjustment set exists — yet
+    the effect of smoking on cancer IS observationally identifiable through the unconfounded
+    mediator ``tar`` (the front-door formula). ``backdoor_identifiability`` says False;
+    ``is_effect_identifiable`` says True. The seed of the identifiable-only-by-front-door
+    benchmark stratum (pearl-review F3).
+    """
+    variables = (
+        Variable("habit", Role.DISTURBANCE, hidden=True),
+        Variable("smoking", Role.CONTROLLABLE),
+        Variable("tar", Role.OBSERVABLE),
+        Variable("cancer", Role.OUTCOME),
+    )
+    mechanisms = (
+        Mechanism("smoking", (Term("habit", 0.9),)),
+        Mechanism("tar", (Term("smoking", 0.8),)),
+        Mechanism("cancer", (Term("tar", 0.7), Term("habit", 1.1))),
+    )
+    return WorldSpec(variables=variables, mechanisms=mechanisms)
+
+
 BUILTINS: dict[str, WorldSpec] = {
     "braking": _braking(),
     "coffee": _coffee(),
     "ecommerce": _ecommerce(),
+    "tobacco": _tobacco(),
 }
 """Cross-sectional built-ins — gradeable by the (contemporaneous) reference discoverer today."""
 

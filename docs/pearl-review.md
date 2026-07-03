@@ -170,6 +170,14 @@ adjustment*; the exported label claims identifiability tout court.
 a lag-1 hidden confounder is invisible to it → wrong verdicts. (Scope is admitted in the docstring
 but the verdict is not marked temporal-unsafe.)
 
+**F3-large DONE 2026-07-03** — `causal_worlds.identify.is_effect_identifiable`: the
+Shpitser–Pearl ID recursion in verdict form on the answer-key ADMG (sound and complete;
+front-door → True, bow → hedge → False, confounded-mediator front-door → False). Cross-validated
+over the whole corpus: 161 lever→outcome queries, **0 soundness violations** (backdoor-True ⇒
+ID-True everywhere) and **7 queries identifiable only via ID** — front-door-like structures were
+already in the benchmark, mislabeled interventions-required. Curated `tobacco` world added as the
+front-door stratum seed. Temporal ID (unrolled ADMG) remains open.
+
 **Candidate fixes:** (small) rename/re-document — `backdoor_identifiable`, and refuse (or warn) on
 temporal specs; (large) implement ID over the unrolled temporal ADMG; (medium, high-value) make
 **front-door worlds a benchmark stratum** — "identifiable observationally but only via front-door"

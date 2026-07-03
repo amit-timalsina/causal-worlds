@@ -105,6 +105,7 @@ from causal_worlds.fakes import FakeAuthor, FakeElicitor, FakeJudge, FakeTempora
 from causal_worlds.from_edges import WeightedEdge, world_from_edges
 from causal_worlds.gates import GateReport, run_gates
 from causal_worlds.generate import AdmittedWorld, NotAdmittedError, generate
+from causal_worlds.identify import is_effect_identifiable
 from causal_worlds.judge import GeminiJudge, build_gemini_judge
 from causal_worlds.mediation import MediationEffects, mediation_effects
 from causal_worlds.obs import LangfuseTracer, NullTracer, Tracer, build_langfuse_tracer
@@ -298,6 +299,7 @@ __all__ = [
     "grade_temporal_spec",
     "has_nonlinear_terms",
     "is_complete",
+    "is_effect_identifiable",
     "is_nontrivial",
     "lever_effects",
     "load_bundle",
