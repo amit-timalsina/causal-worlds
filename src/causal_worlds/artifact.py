@@ -27,6 +27,29 @@ from causal_worlds.serde import spec_from_json, spec_to_json
 
 _SCHEMA_VERSION = "1"
 _HONESTY = "Fictional world for benchmarking causal discovery; not a model of any real system."
+# The load-bearing assumptions every bundle rests on — declared, not silent (pearl-review F11).
+_ASSUMPTIONS: dict[str, str] = {
+    "causal_markov": (
+        "mechanisms are autonomous with jointly independent exogenous noises, so the causal "
+        "Markov condition holds by construction (Pearl, Causality Thm 1.4.1)"
+    ),
+    "canonical_latents": (
+        "every hidden variable is an exogenous root (validate() enforces NonRootHiddenError), "
+        "so the derived answer-key is the latent projection of the spec"
+    ),
+    "additive_gaussian_noise": (
+        "noise is additive Gaussian everywhere; additivity is what makes rung-3 counterfactuals "
+        "unique (abduction is closed-form) — non-additive noise would break the answer-key"
+    ),
+    "faithfulness_floor": (
+        "every declared edge induces |partial correlation| >= 0.05 given the target's other "
+        "observed parents (T3 gate, check_faithfulness) — no cancelling parameterizations"
+    ),
+    "acyclicity_and_stationarity": (
+        "the contemporaneous (lag-0) graph is a DAG; feedback exists only through lagged edges "
+        "and explosive dynamics are rejected (validate() enforces NonStationaryError)"
+    ),
+}
 _SPEC_FILE = "spec.json"
 _DATA_FILE = "data.npz"
 _KEY_FILE = "answer_key.json"
@@ -80,6 +103,7 @@ def _manifest(
         "prompt": world.prompt,
         "created_at": provenance.created_at,
         "honesty": _HONESTY,
+        "assumptions": dict(_ASSUMPTIONS),
         "seed": provenance.seed,
         "n_rows": provenance.n_rows,
         "attempts": world.attempts,

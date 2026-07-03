@@ -28,3 +28,29 @@ Reproduce:
 set -a && . ../.env && set +a
 CAUSAL_WORLDS_DISCOVERER_N=6000 causal-worlds benchmark benchmark/prompts.txt benchmark/v0.2 --seed 7
 ```
+
+## Declared assumptions (all versions)
+
+Every bundle rests on these, declared rather than silently assumed (each manifest carries the same
+block under `assumptions`; see `docs/pearl-review.md` F11):
+
+- **Causal Markov** — mechanisms are autonomous with jointly independent exogenous noises, so the
+  Markov condition holds by construction (Pearl, *Causality* Thm 1.4.1).
+- **Canonical latents** — every hidden variable is an exogenous root (`validate()` enforces this),
+  so the derived answer-key is the latent projection of the spec.
+- **Additive Gaussian noise** — additivity is what makes rung-3 counterfactuals unique (closed-form
+  abduction); non-additive noise would break the answer-key.
+- **Faithfulness floor** — every declared edge induces |partial correlation| ≥ 0.05 (T3 gate).
+- **Acyclicity & stationarity** — the lag-0 graph is a DAG; feedback only through lags; explosive
+  dynamics rejected.
+
+## 2026-07-03 normalization (pearl-review F1)
+
+27 of 85 bundles across v0.2–v0.7 contained a non-root hidden variable and were rewritten in place
+by exact marginalization (`evals/f1a-audit/repair.py`; pathwise-verified, `data.npz` unchanged).
+Three worlds — `v0.5/world_10`, `v0.6/world_09`, `v0.6/world_28` — had genuinely **wrong answer
+keys** (missing induced edges); their keys were corrected and the reference grades refreshed in
+the version `index.json` (SHD improved 3→0/1: the grader had been finding the true edges and
+getting penalized for them). The other 24 worlds (including this version's `world_00/04/10`) were
+noise-only declarations — keys unchanged, grades in the table above still valid. Details per
+world: `manifest.json → repair`.

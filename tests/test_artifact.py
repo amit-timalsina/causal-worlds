@@ -43,6 +43,10 @@ def test_bundle_round_trips(tmp_path):
     assert loaded.manifest["difficulty"] == 1.0
     assert loaded.manifest["grade"]["directed_shd"] == 0
     assert loaded.manifest["anti_cliche"] is True  # benchmark-grade by default
+    # the load-bearing assumptions are declared per bundle, not silently assumed (F11)
+    assert "causal_markov" in loaded.manifest["assumptions"]
+    assert "additive_gaussian_noise" in loaded.manifest["assumptions"]
+    assert "canonical_latents" in loaded.manifest["assumptions"]
 
 
 def test_manifest_records_playground_mode(tmp_path):

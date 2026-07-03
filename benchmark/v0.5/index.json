@@ -122,8 +122,8 @@
     "difficulty": 0.22222222222222232,
     "faithfulness": 1.0,
     "structural_score": 1.0,
-    "directed_shd": 3,
-    "f1": 0.8421052631578948
+    "directed_shd": 0,
+    "f1": 1.0
   },
   {
     "slug": "world_11",
