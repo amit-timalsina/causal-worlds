@@ -73,6 +73,87 @@ def score(recovered: Edges, key: AnswerKey) -> Report:
     )
 
 
+BidirectedEdges = frozenset[frozenset[str]]
+"""Unordered pairs a latent-aware method marks as confounded (``X <-> Y``), not causal."""
+
+
+@dataclass(frozen=True, slots=True)
+class AdmgReport:
+    """Grading an ADMG recovery — directed edges **and** bidirected (confounding) edges (F10).
+
+    Extends :class:`Report` with symmetric credit for the bidirected substructure: a latent-aware
+    method (FCI, LPCMCI) is not only *penalised* for calling a confounded pair causal
+    (``confounded_reported``) but *rewarded* for correctly asserting ``X <-> Y``
+    (``bidirected_f1``). ``directed`` fields ignore the method's bidirected claims and vice versa,
+    so the two substructures are scored independently, then combined in ``joint_f1``.
+    """
+
+    directed_f1: float
+    directed_shd: int
+    bidirected_f1: float
+    confounded_reported: int
+    joint_f1: float
+    n_truth_directed: int
+    n_truth_bidirected: int
+
+
+def _pair_f1(recovered: BidirectedEdges, truth: BidirectedEdges) -> float:
+    """F1 over unordered bidirected pairs."""
+    if not truth and not recovered:
+        return 1.0
+    hits = len(recovered & truth)
+    if hits == 0:
+        return 0.0
+    precision = hits / len(recovered)
+    recall = hits / len(truth)
+    return 2 * precision * recall / (precision + recall)
+
+
+def score_admg(directed: Edges, bidirected: BidirectedEdges, key: AnswerKey) -> AdmgReport:
+    """Grade a latent-aware recovery (directed + bidirected edges) against the answer-key (F10).
+
+    Args:
+        directed: The method's directed causal claims ``(src, dst)``.
+        bidirected: The method's confounding claims as unordered pairs ``{a, b}``.
+        key: The ground-truth answer-key (its ``confounded`` set is the bidirected truth).
+
+    Returns:
+        An :class:`AdmgReport` crediting both substructures. ``joint_f1`` is F1 over the union of
+        directed edges and bidirected pairs (disjoint label spaces), the single ADMG-level score.
+    """
+    directed_truth = key.edges
+    bidirected_truth: BidirectedEdges = key.confounded
+    confounded_reported = sum(1 for pair in bidirected_truth if _reports_edge(directed, pair))
+
+    # joint: directed edges and bidirected pairs live in disjoint spaces, so union then F1.
+    joint_recovered = {("->", *edge) for edge in directed} | {
+        ("<->", *sorted(pair)) for pair in bidirected
+    }
+    joint_truth = {("->", *edge) for edge in directed_truth} | {
+        ("<->", *sorted(pair)) for pair in bidirected_truth
+    }
+    joint_hits = len(joint_recovered & joint_truth)
+    joint = (
+        1.0
+        if not joint_truth and not joint_recovered
+        else 0.0
+        if joint_hits == 0
+        else 2
+        * (joint_hits / len(joint_recovered))
+        * (joint_hits / len(joint_truth))
+        / (joint_hits / len(joint_recovered) + joint_hits / len(joint_truth))
+    )
+    return AdmgReport(
+        directed_f1=f1(directed, directed_truth),
+        directed_shd=directed_shd(directed, directed_truth),
+        bidirected_f1=_pair_f1(bidirected, bidirected_truth),
+        confounded_reported=confounded_reported,
+        joint_f1=joint,
+        n_truth_directed=len(directed_truth),
+        n_truth_bidirected=len(bidirected_truth),
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class TemporalReport:
     """The outcome of grading recovered lagged edges against the temporal answer-key."""

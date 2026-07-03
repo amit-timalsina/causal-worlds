@@ -361,6 +361,12 @@ queries as the built-in baseline.
 *credited* for asserting the bidirected edge; bows are unrepresentable (F1). **Fix (large, with
 F1b):** ADMG answer key (directed + bidirected), symmetric scoring over both edge types.
 
+**Bidirected scoring DONE 2026-07-03** — `score_admg` (directed F1/SHD + bidirected F1 +
+`joint_f1` over the union) + `LatentDiscoverer` protocol + `grade_admg`; a latent-aware method
+(FCI/LPCMCI, whose `BaselineResult` already carries `bidirected`) is now *credited* for a correct
+`X <-> Y`, not merely spared the causal-claim penalty. Remaining F1b: bows (confounding behind a
+direct edge) still drop from the key — needs the full transitive projection over hidden ancestors.
+
 ### F11. Load-bearing assumptions are silent
 
 - Causal Markov condition: holds by construction (autonomous mechanisms, independent noises —

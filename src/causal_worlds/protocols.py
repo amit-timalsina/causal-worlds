@@ -24,6 +24,9 @@ if TYPE_CHECKING:
 Edges = frozenset[tuple[str, str]]
 """A set of directed edges ``(src, dst)`` over variable names."""
 
+BidirectedEdges = frozenset[frozenset[str]]
+"""Unordered pairs a latent-aware method marks as confounded (``X <-> Y``), not causal."""
+
 TemporalEdges = frozenset[tuple[str, str, int]]
 """Directed temporal edges ``(src, dst, lag)``; lag 0 is contemporaneous, >= 1 is lagged."""
 
@@ -93,6 +96,20 @@ class Discoverer(Protocol):
 
     def recover(self, substrate: Substrate, *, seed: int) -> Edges:
         """Recover directed edges, driving its own observational + interventional sampling."""
+        ...
+
+
+@runtime_checkable
+class LatentDiscoverer(Protocol):
+    """A latent-aware discovery grader — recovers directed AND bidirected (confounding) edges.
+
+    Unlike :class:`Discoverer` (directed only), this returns an ADMG: ``recover_admg`` yields
+    ``(directed, bidirected)`` so a method that correctly asserts ``X <-> Y`` is *credited* for the
+    confounding, not merely spared the causal-claim penalty (pearl-review F10).
+    """
+
+    def recover_admg(self, substrate: Substrate, *, seed: int) -> tuple[Edges, BidirectedEdges]:
+        """Recover ``(directed edges, bidirected pairs)`` over the observed variables."""
         ...
 
 

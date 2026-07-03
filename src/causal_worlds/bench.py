@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 from causal_worlds.artifact import load_bundle
 from causal_worlds.control import control_substrate
 from causal_worlds.discover import InterventionalCiDiscoverer
-from causal_worlds.evaluation import Report, TemporalReport, score, temporal_score
+from causal_worlds.evaluation import Report, TemporalReport, score, score_admg, temporal_score
 from causal_worlds.posterior import CounterfactualQuery, posterior_counterfactual
 from causal_worlds.protocols import (
     CounterfactualPredictor,
@@ -32,7 +32,8 @@ from causal_worlds.schema import Role, WorldSpec, answer_key, temporal_answer_ke
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from causal_worlds.protocols import Substrate
+    from causal_worlds.evaluation import AdmgReport
+    from causal_worlds.protocols import LatentDiscoverer, Substrate
 
 _DO_VALUES = (-1.5, 0.0, 1.5)  # intervention levels cycled across queries (raw units)
 _EFFECT_TRUTH_N = 20_000  # rows per interventional-truth estimate (large: MC error << effects)
@@ -59,6 +60,21 @@ def grade_bundle(
 ) -> Report:
     """Grade a discoverer on a persisted world bundle (see :func:`grade_spec`)."""
     return grade_spec(load_bundle(bundle_dir).spec, discoverer, seed=seed)
+
+
+def grade_admg(spec: WorldSpec, discoverer: "LatentDiscoverer", *, seed: int = 0) -> "AdmgReport":
+    """Grade a latent-aware discoverer's ADMG (directed + bidirected edges) against the key (F10).
+
+    Args:
+        spec: The world to grade against (its answer-key supplies both edge types).
+        discoverer: A latent-aware method returning ``(directed, bidirected)``.
+        seed: Seeds the discoverer's sampling.
+
+    Returns:
+        An :class:`~causal_worlds.evaluation.AdmgReport` crediting both substructures.
+    """
+    directed, bidirected = discoverer.recover_admg(build_substrate(spec), seed=seed)
+    return score_admg(directed, bidirected, answer_key(spec))
 
 
 def grade_temporal_spec(
