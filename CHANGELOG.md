@@ -3,6 +3,12 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.47.0] — 2026-07-03
+
+Maintenance re-release of the 0.42.0–0.46.0 feature set under a new version after a repository
+history cleanup — **no functional or API changes since 0.46.0**. Versions 0.42.0–0.46.0 were removed
+from PyPI and are superseded by this release.
+
 ## [0.46.0] — 2026-07-03
 
 **No loose ends.** Every follow-up thread from the Pearl review, closed:
