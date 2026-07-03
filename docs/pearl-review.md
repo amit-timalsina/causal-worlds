@@ -398,8 +398,8 @@ correct-by-construction dies.
 F1a (canonical latent form in `validate()` + regression tests) — **DONE 2026-07-03** · F2-docs +
 F8-docs + F13-docs (scope.md wording: posterior counterfactuals; rung-3 grading open; control
 grades *static* policies over *finite observed* regimes) — **DONE 2026-07-03** · F3-small (rename
-to backdoor-identifiability, temporal guard) — open · F11 (manifest assumptions block, incl. the
-additive-noise red line) — open · disposition of the 27 corrupted committed bundles — **DONE
+to backdoor-identifiability, temporal guard) — **DONE 2026-07-03** · F11 (manifest assumptions
+block, incl. the additive-noise red line) — **DONE 2026-07-03** · disposition of the 27 corrupted committed bundles — **DONE
 2026-07-03: all repaired in place by exact marginalization** (`project.py` + `repair.py`,
 pathwise-verified; see F1's measured-impact block). After Wave 1, correct-by-construction is
 *true again* and nothing in the docs overclaims.
