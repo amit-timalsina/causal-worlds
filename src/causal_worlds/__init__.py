@@ -87,6 +87,12 @@ from causal_worlds.gates import GateReport, run_gates
 from causal_worlds.generate import AdmittedWorld, NotAdmittedError, generate
 from causal_worlds.judge import GeminiJudge, build_gemini_judge
 from causal_worlds.obs import LangfuseTracer, NullTracer, Tracer, build_langfuse_tracer
+from causal_worlds.posterior import (
+    CounterfactualQuery,
+    PosteriorCounterfactual,
+    PosteriorError,
+    posterior_counterfactual,
+)
 from causal_worlds.project import EliminationError, eliminate_hidden_mediators
 from causal_worlds.protocols import (
     Author,
@@ -152,6 +158,7 @@ __all__ = [
     "ControlReport",
     "Controller",
     "CorrelationalController",
+    "CounterfactualQuery",
     "CounterfactualResult",
     "CyclicGraphError",
     "DagmaDiscoverer",
@@ -190,6 +197,8 @@ __all__ = [
     "PcDiscoverer",
     "PcmciPlusDiscoverer",
     "PerturbationReport",
+    "PosteriorCounterfactual",
+    "PosteriorError",
     "Provenance",
     "R2SortnregressDiscoverer",
     "Report",
@@ -252,6 +261,7 @@ __all__ = [
     "optimal_policy",
     "pooled_interventional_sample",
     "population_covariance",
+    "posterior_counterfactual",
     "predict",
     "r2sortability",
     "regime_configs",
