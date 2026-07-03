@@ -59,8 +59,11 @@ def test_answer_key_derives_observed_edges_and_confounding():
     assert ("price", "demand") in key.edges
     assert ("R", "demand") in key.edges
     assert ("demand", "sales") in key.edges
-    # the hidden L confounds overtime & sales with no direct edge between them
+    # the hidden L confounds overtime & sales with no direct edge between them (a pure pair)
     assert frozenset(("overtime", "sales")) in key.confounded
+    # since F1b, BOWS are represented too: L confounds foot & overtime, which ALSO have an edge
+    assert ("foot", "overtime") in key.edges
+    assert frozenset(("foot", "overtime")) in key.confounded
     # hidden L never appears as a node in the observed answer-key
     assert all("L" not in edge for edge in key.edges)
 
@@ -167,8 +170,8 @@ def test_hidden_chain_rejected():
 
 
 def test_hidden_root_confounder_with_direct_edge_stays_valid():
-    # A "bow": L -> foot and L -> overtime coexist with foot -> overtime. Allowed — the key keeps
-    # the edge and (for now) drops the confounding; only non-root hidden variables are invalid.
+    # A "bow": L -> foot and L -> overtime coexist with foot -> overtime. Allowed — since F1b
+    # the key represents both the edge and the confounding; only non-root hiddens are invalid.
     validate(_coffee())  # should not raise
 
 

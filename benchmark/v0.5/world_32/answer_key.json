@@ -31,6 +31,10 @@
   ],
   "confounded": [
     [
+      "burner_temp",
+      "plate_waste"
+    ],
+    [
       "prep_staff",
       "ticket_rate"
     ]

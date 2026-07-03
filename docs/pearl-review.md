@@ -118,10 +118,15 @@ keys; all 27 pass T3 faithfulness; the reference discoverer was re-graded agains
   (`tests/test_schema.py`). Author prompt now states the rule. Corrupted committed bundles fail
   loud at load time (by design); `tests/test_bench.py` repointed from corrupted `world_00` to clean
   `world_01`.
-- **(F1b — large, the right long-term shape)** Implement the true latent projection: directed edges
-  for hidden-mediated directed paths, confounding via shared hidden *ancestors* (transitive), bows
-  representable → grade against an ADMG (with F10). Temporal variant composes lags along hidden
-  paths. Also the likely *repair* path for the 26 corrupted bundles.
+- **(F1b) — DONE 2026-07-03.** With the F1a invariant enforced (hidden = exogenous roots) and
+  `eliminate_hidden_mediators` mapping arbitrary specs into canonical form *exactly*, the full
+  transitive projection reduced to one remaining gap: **bows**. `answer_key()` now lists every
+  shared-hidden-parent pair in `confounded` — including pairs with a direct edge — making the key
+  the exact latent-projection ADMG. The trap metric (`confounded_reported` in both `score` and
+  `score_admg`) counts only *pure* pairs, so a bow's correct edge claim is never penalized;
+  recorded grades stay valid. **Measured impact** (`evals/f1b-refresh/refresh.py`): 21 of 98
+  committed worlds carried 23 previously-unrepresented bows; all keys refreshed in place
+  (directed edges untouched, asserted by the script), manifests stamped `key_semantics: admg-v2`.
 
 ### F2. Counterfactual ground truth is Y_x(u) with latent access — a graded agent can never match it, even in principle
 

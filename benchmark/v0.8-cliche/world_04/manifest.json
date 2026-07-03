@@ -45,5 +45,17 @@
     "defect_rate",
     "on_time_delivery",
     "supply_shock"
-  ]
+  ],
+  "key_semantics": {
+    "version": "admg-v2",
+    "date": "2026-07-03",
+    "change": "bows (confounded pairs with a direct edge) now listed in 'confounded'",
+    "bows_added": [
+      [
+        "defect_rate",
+        "machine_health"
+      ]
+    ],
+    "note": "directed edges unchanged; recorded grades remain valid (the trap metric counts only pure confounded pairs, which equal the pre-refresh set)"
+  }
 }

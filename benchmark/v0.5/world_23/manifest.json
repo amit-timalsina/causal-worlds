@@ -37,5 +37,21 @@
     "color_defects",
     "rework",
     "supply_quality"
-  ]
+  ],
+  "key_semantics": {
+    "version": "admg-v2",
+    "date": "2026-07-03",
+    "change": "bows (confounded pairs with a direct edge) now listed in 'confounded'",
+    "bows_added": [
+      [
+        "batch_size",
+        "dwell_time"
+      ],
+      [
+        "color_defects",
+        "water_temp"
+      ]
+    ],
+    "note": "directed edges unchanged; recorded grades remain valid (the trap metric counts only pure confounded pairs, which equal the pre-refresh set)"
+  }
 }

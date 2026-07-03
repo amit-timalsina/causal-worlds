@@ -41,5 +41,14 @@
       "queue_load"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "chamber_drift",
+      "maint_intensity"
+    ],
+    [
+      "queue_load",
+      "wafer_starts"
+    ]
+  ]
 }

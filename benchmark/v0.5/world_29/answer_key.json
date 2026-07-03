@@ -45,6 +45,10 @@
     [
       "crane_alloc",
       "truck_flow"
+    ],
+    [
+      "gate_policy",
+      "yard_zone_mix"
     ]
   ]
 }

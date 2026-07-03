@@ -30,6 +30,18 @@ def test_f1_empty_cases():
     assert f1(empty, frozenset({("a", "b")})) == 0.0
 
 
+def test_bow_edge_is_not_flagged_as_a_trap():
+    # A bow (confounded pair WITH a true direct edge, in the key since F1b): reporting the edge is
+    # the CORRECT claim and must not count as a mistaken causal claim.
+    key = AnswerKey(
+        edges=frozenset({("foot", "overtime")}),
+        confounded=frozenset({frozenset({"foot", "overtime"})}),
+    )
+    report = score(frozenset({("foot", "overtime")}), key)
+    assert report.confounded_reported == 0
+    assert report.f1 == 1.0
+
+
 def test_score_flags_confounded_edge():
     key = AnswerKey(
         edges=frozenset({("price", "demand"), ("demand", "sales")}),

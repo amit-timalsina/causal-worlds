@@ -29,5 +29,10 @@
       "store_traffic"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "sell_through",
+      "store_traffic"
+    ]
+  ]
 }

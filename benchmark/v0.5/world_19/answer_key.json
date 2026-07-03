@@ -41,5 +41,10 @@
       "thermal_alarms"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "it_load",
+      "pue"
+    ]
+  ]
 }

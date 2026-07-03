@@ -29,5 +29,10 @@
       "wait_time"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "bed_availability",
+      "patient_inflow"
+    ]
+  ]
 }

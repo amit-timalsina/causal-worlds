@@ -83,9 +83,10 @@ def test_repaired_key_has_induced_edges_and_latent_noise_root() -> None:
     # induced directed edges through the eliminated mediator
     assert ("ad", "traffic") in key.edges
     assert ("ad", "sales") in key.edges
-    # traffic-sales share the noise root but also a direct edge (a bow): edge kept, pair not listed
+    # traffic-sales share the noise root AND have a direct edge — a bow: since F1b the key
+    # represents BOTH (the edge as a causal claim, the pair as confounded)
     assert ("traffic", "sales") in key.edges
-    assert frozenset(("traffic", "sales")) not in key.confounded
+    assert frozenset(("traffic", "sales")) in key.confounded
 
 
 def test_noise_root_becomes_genuine_confounder_without_direct_edge() -> None:

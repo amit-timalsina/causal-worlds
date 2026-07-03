@@ -39,6 +39,10 @@
   ],
   "confounded": [
     [
+      "complaints",
+      "demand"
+    ],
+    [
       "flow_setpoint",
       "supply_temp"
     ]

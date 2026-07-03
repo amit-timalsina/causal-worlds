@@ -45,5 +45,10 @@
       "trip_volume"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "price_level",
+      "trip_volume"
+    ]
+  ]
 }

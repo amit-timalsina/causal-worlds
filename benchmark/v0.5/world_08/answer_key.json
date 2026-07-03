@@ -41,6 +41,10 @@
     [
       "energy_cost",
       "spoilage"
+    ],
+    [
+      "stockouts",
+      "supplier_grade"
     ]
   ]
 }

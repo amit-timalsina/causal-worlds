@@ -29,5 +29,10 @@
       "rider_churn"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "dock_availability",
+      "ride_volume"
+    ]
+  ]
 }

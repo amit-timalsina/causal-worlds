@@ -60,5 +60,21 @@
       "confounded_reported": 0
     },
     "note": "data.npz unchanged (pathwise-identical generative law); pre-repair 'grade' and 'difficulty' were measured against the corrupted key"
+  },
+  "key_semantics": {
+    "version": "admg-v2",
+    "date": "2026-07-03",
+    "change": "bows (confounded pairs with a direct edge) now listed in 'confounded'",
+    "bows_added": [
+      [
+        "chamber_drift",
+        "maint_intensity"
+      ],
+      [
+        "queue_load",
+        "wafer_starts"
+      ]
+    ],
+    "note": "directed edges unchanged; recorded grades remain valid (the trap metric counts only pure confounded pairs, which equal the pre-refresh set)"
   }
 }

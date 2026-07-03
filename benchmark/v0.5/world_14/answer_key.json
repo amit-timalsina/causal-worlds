@@ -33,6 +33,10 @@
     [
       "bag_throughput",
       "ramp_congestion"
+    ],
+    [
+      "ramp_congestion",
+      "turnaround_time"
     ]
   ]
 }

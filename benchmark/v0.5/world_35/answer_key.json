@@ -39,6 +39,10 @@
   ],
   "confounded": [
     [
+      "bin_audits",
+      "contamination"
+    ],
+    [
       "route_density",
       "sort_speed"
     ]

@@ -37,5 +37,10 @@
       "on_hand_stock"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "on_hand_stock",
+      "stockouts"
+    ]
+  ]
 }

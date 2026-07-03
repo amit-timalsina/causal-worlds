@@ -29,5 +29,10 @@
       "queue_length"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "queue_length",
+      "session_demand"
+    ]
+  ]
 }

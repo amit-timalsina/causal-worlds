@@ -60,9 +60,18 @@ def _reports_edge(recovered: Edges, pair: frozenset[str]) -> bool:
     return (left, right) in recovered or (right, left) in recovered
 
 
+def _pure_confounded(key: AnswerKey) -> frozenset[frozenset[str]]:
+    """Confounded pairs with NO direct edge — the only ones where a causal claim is the trap.
+
+    A *bow* (confounded pair that also has a true edge — in ``key.confounded`` since F1b) is
+    excluded: reporting its edge is correct, so it must not count as a mistaken causal claim.
+    """
+    return frozenset(pair for pair in key.confounded if not _reports_edge(key.edges, pair))
+
+
 def score(recovered: Edges, key: AnswerKey) -> Report:
     """Grade a recovered directed edge set against a world's answer-key."""
-    confounded_reported = sum(1 for pair in key.confounded if _reports_edge(recovered, pair))
+    confounded_reported = sum(1 for pair in _pure_confounded(key) if _reports_edge(recovered, pair))
     return Report(
         directed_shd=directed_shd(recovered, key.edges),
         skeleton_shd=skeleton_shd(recovered, key.edges),
@@ -123,7 +132,7 @@ def score_admg(directed: Edges, bidirected: BidirectedEdges, key: AnswerKey) -> 
     """
     directed_truth = key.edges
     bidirected_truth: BidirectedEdges = key.confounded
-    confounded_reported = sum(1 for pair in bidirected_truth if _reports_edge(directed, pair))
+    confounded_reported = sum(1 for pair in _pure_confounded(key) if _reports_edge(directed, pair))
 
     # joint: directed edges and bidirected pairs live in disjoint spaces, so union then F1.
     joint_recovered = {("->", *edge) for edge in directed} | {

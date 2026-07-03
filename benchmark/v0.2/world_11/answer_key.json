@@ -33,5 +33,10 @@
       "inflow_load"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "aeration",
+      "energy_use"
+    ]
+  ]
 }

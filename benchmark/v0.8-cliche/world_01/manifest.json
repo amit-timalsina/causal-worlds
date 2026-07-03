@@ -44,5 +44,17 @@
     "surge_regime",
     "triage_throughput",
     "wait_time"
-  ]
+  ],
+  "key_semantics": {
+    "version": "admg-v2",
+    "date": "2026-07-03",
+    "change": "bows (confounded pairs with a direct edge) now listed in 'confounded'",
+    "bows_added": [
+      [
+        "bed_availability",
+        "patient_inflow"
+      ]
+    ],
+    "note": "directed edges unchanged; recorded grades remain valid (the trap metric counts only pure confounded pairs, which equal the pre-refresh set)"
+  }
 }

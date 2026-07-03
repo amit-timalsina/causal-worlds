@@ -33,5 +33,14 @@
       "color_defects"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "batch_size",
+      "dwell_time"
+    ],
+    [
+      "color_defects",
+      "water_temp"
+    ]
+  ]
 }

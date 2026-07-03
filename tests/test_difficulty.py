@@ -5,13 +5,13 @@ from causal_worlds.difficulty import structural_difficulty
 
 
 def test_coffee_has_a_confounder_and_a_sign_flip():
-    # hidden L is a common cause of foot/overtime/sales; overtime~sales is the confounded pair;
-    # price flips sign on demand across regime R.
+    # hidden L is a common cause of foot/overtime/sales: since F1b all three child-pairs are
+    # confounded (two bows + the pure overtime~sales pair); price flips sign on demand across R.
     d = structural_difficulty(worlds.get("coffee"))
     assert d.hidden_confounders == 1
-    assert d.confounded_pairs == 1
+    assert d.confounded_pairs == 3
     assert d.sign_flips == 1
-    assert d.score == 2.0  # confounded_pairs + sign_flips
+    assert d.score == 4.0  # confounded_pairs + sign_flips
     assert 0.0 < d.density < 1.0
 
 

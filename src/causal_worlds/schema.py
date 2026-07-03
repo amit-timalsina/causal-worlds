@@ -199,11 +199,13 @@ class WorldSpec:
 
 @dataclass(frozen=True, slots=True)
 class AnswerKey:
-    """The ground truth a discoverer is graded against.
+    """The ground truth a discoverer is graded against — an ADMG over the observed variables.
 
-    ``edges`` = directed causal edges over **observed** variables. ``confounded`` = observed
-    pairs sharing a hidden common cause with **no** direct edge — reporting a causal edge for
-    such a pair is wrong (only interventions distinguish confounding from causation).
+    ``edges`` = directed causal edges. ``confounded`` = observed pairs sharing a hidden common
+    cause — the bidirected edges, **including bows** (a pair that is confounded AND causally
+    linked; since F1b). Reporting a causal edge for a *purely* confounded pair is the trap
+    (:func:`causal_worlds.evaluation.score` counts it); for a bow the edge is the correct claim
+    and the confounding is credited separately by ADMG scoring.
     """
 
     edges: frozenset[tuple[str, str]]
@@ -455,12 +457,15 @@ def _ensure_hidden_are_roots(spec: WorldSpec) -> None:
 
 
 def answer_key(spec: WorldSpec) -> AnswerKey:
-    """Derive the ground-truth answer-key (observed edges + confounded pairs) from a spec.
+    """Derive the ground-truth answer-key — the exact latent projection (an ADMG) of the spec.
 
-    The key is the latent projection of the spec onto its observed variables — correct because
-    :func:`validate` forces every hidden variable to be an exogenous root. A pair that shares a
-    hidden parent AND has a direct edge keeps only the edge; the confounding behind it is not
-    represented in the key (an ADMG key is future work — docs/pearl-review.md, F10).
+    Correct because :func:`validate` forces every hidden variable to be an exogenous root, so the
+    projection is closed-form: ``edges`` = the declared observed-to-observed edges, ``confounded``
+    = every observed pair sharing a hidden parent — **including pairs that also have a direct
+    edge** (a *bow*, Pearl §3.5: a cause confounded with its own effect; since F1b the confounding
+    is represented rather than dropped). Directed-only scoring treats a bow's edge as the correct
+    causal claim (:func:`causal_worlds.evaluation.score` counts only *pure* confounded pairs as
+    traps); ADMG scoring credits both parts.
 
     Args:
         spec: A spec that has passed :func:`validate`.
@@ -491,9 +496,7 @@ def answer_key(spec: WorldSpec) -> AnswerKey:
     for shared_children in children_of.values():
         ordered = sorted(shared_children)
         for i, left in enumerate(ordered):
-            for right in ordered[i + 1 :]:
-                if (left, right) not in edges and (right, left) not in edges:
-                    confounded.add(frozenset((left, right)))
+            confounded.update(frozenset((left, right)) for right in ordered[i + 1 :])
 
     return AnswerKey(edges=frozenset(edges), confounded=frozenset(confounded))
 

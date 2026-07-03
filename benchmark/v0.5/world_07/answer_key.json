@@ -41,5 +41,10 @@
       "revenue"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "occupancy",
+      "room_price"
+    ]
+  ]
 }

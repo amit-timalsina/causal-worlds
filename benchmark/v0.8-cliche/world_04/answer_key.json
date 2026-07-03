@@ -33,5 +33,10 @@
       "on_time_delivery"
     ]
   ],
-  "confounded": []
+  "confounded": [
+    [
+      "defect_rate",
+      "machine_health"
+    ]
+  ]
 }
