@@ -3,6 +3,43 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.40.0] — 2026-07-03
+
+**Validity wave: the benchmark now measures how far its own claims travel.** Wave 2 remainder of
+the Pearl review (F5/F6/F7) plus the first Axis-B world-class expansion. Nothing here is asserted —
+every claim ships with the runnable eval that measured it.
+
+### Added
+- **Noise families (Axis B)** — `NoiseFamily` (gaussian default / laplace heavy-tailed / uniform
+  bounded, variance-matched so `noise_scale` is always the std) on exogenous roots
+  (`Variable.noise_family`) and mechanisms (`Mechanism.noise_family`). Additivity stays the rung-3
+  red line — abduction is exact for every family; `posterior_counterfactual` refuses non-Gaussian
+  worlds (its Gaussian conditioning would be approximate). Non-Gaussian noise makes linear worlds
+  *more* observationally identifiable (LiNGAM-family orientability). serde defaults keep every
+  pre-0.40 bundle parsing as all-Gaussian.
+- **Cliché stratum (F6)** — `benchmark/v0.8-cliche/` (12 worlds) and `causal-worlds benchmark
+  --playground`: worlds authored without the anti-cliché rejection, reported as a *separate*
+  stratum so "uses priors well" is measured alongside "survives without priors." Never mixed into
+  one ranking.
+
+### Measured (evals/, honest negatives)
+- **F5 ranking-sensitivity sweep** (`evals/f5-ranking-sweep/`) — the method ranking is **not
+  invariant** to noise family or mechanism form (moves in 6 of 10 non-anchor cells; DirectLiNGAM
+  jumps to F1 1.00 under non-Gaussian noise, exactly as LiNGAM theory predicts). Both are now
+  declared **selection variables** in `benchmark/README.md`: transfer claims must match or
+  disclaim them.
+- **F7 template-leak meter** (`evals/f7-template-prior/`) — a data-free guesser using only roles +
+  the public author template scores **mean F1 0.435** (peak 0.875) across all 86 committed worlds,
+  vs the reference grader's data-driven 0.912. Nearly half the structure is readable from the repo
+  without data — the Goodhart floor every published score should be read against.
+- **F6 × F7 orthogonality** — the role-template leak is ~equal across strata (0.482 cliché vs
+  0.435 anti-cliché): anti-cliché gating targets *name* guessability, F7 measures *role/template*
+  guessability. Different leaks; both must be reported.
+
+### Docs
+- pearl-review F5/F6/F7 marked done with the measured numbers; `benchmark/README.md` gains the
+  declared-selection-axes section.
+
 ## [0.39.0] — 2026-07-03
 
 **The benchmark now grades what it preaches: all three rungs, with built-in floors.** Wave 2 of
