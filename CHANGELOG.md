@@ -3,6 +3,56 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.38.0] — 2026-07-03
+
+**The Pearl-review release: the answer-key is now provably the latent projection.** A soundness
+review against Pearl's *Causality* ([docs/pearl-review.md](docs/pearl-review.md), findings F1–F13)
+found that the answer-key derivation silently assumed every hidden variable is an exogenous root —
+an assumption requested in the author prompt but enforced nowhere. A hidden *mediator* made the key
+contradict its own simulator (a discoverer reporting the true observable structure was graded
+wrong), and the gate suite admitted — even rewarded — such worlds. Audit of all 85 committed
+bundles: 27 violated the rule; **3 shipped with genuinely wrong answer keys**. All fixed below.
+
+### Breaking
+- **`validate()` rejects non-root hidden variables** — a mechanism targeting a hidden variable now
+  raises the new **`NonRootHiddenError`** (F1a). Hidden mediators and hidden chains are the two
+  shapes where the derived key contradicts the data; bows (hidden confounder alongside a direct
+  edge) remain allowed and documented. Previously-valid specs with hidden mediators no longer load.
+- **`is_control_identifiable` → `backdoor_identifiability`** (F3) — the check computes
+  backdoor-*adjustability*, strictly narrower than observational identifiability (a front-door
+  world is identifiable by the ID algorithm but reports `False` here — now a pinned, documented
+  verdict instead of an overclaim). Temporal specs raise the new **`TemporalBackdoorError`**
+  instead of being silently mis-judged on the lag-0 graph.
+
+### Added
+- **`causal_worlds.project.eliminate_hidden_mediators`** — exact marginalization of hidden
+  mediators into canonical latent form: composed direct edges (coefficients multiply, lags add,
+  source transforms kept) plus the mediator's noise as a genuine latent root. Pathwise-identical
+  (same exogenous draw → identical observed values, with and without `do`); raises
+  **`EliminationError`** on nonlinear consumption, regime branches, or hidden cycles rather than
+  approximating. Groundwork for the full ADMG answer-key (F1b/F10).
+- **Declared assumptions in every manifest** (F11) — causal Markov, canonical latents, additive
+  Gaussian noise (what makes rung-3 counterfactuals unique), the faithfulness floor, and
+  acyclicity/stationarity are now an `assumptions` block in each bundle's `manifest.json` and in
+  `benchmark/README.md`, not silent premises.
+- **`docs/pearl-review.md`** — the full severity-ranked review (S1 soundness / S2 validity / S3
+  honesty), the decisions×worlds expansion roadmap, and the three fix waves.
+
+### Fixed
+- **Benchmark: all 27 non-canonical bundles normalized in place** (`evals/f1a-audit/repair.py`).
+  Three worlds — `v0.5/world_10`, `v0.6/world_09`, `v0.6/world_28` — had real hidden mediators and
+  **wrong answer keys**; their keys now carry the induced edges, and the reference discoverer was
+  re-graded (SHD improved 3→0/1 — it had been finding the true edges and getting penalized). The
+  other 24 were noise-only `terms: []` declarations (correct keys, non-canonical form). Every
+  rewrite verified pathwise (max |Δ| ≤ 3e-15 over 500 draws × {observational, do}); `data.npz`
+  untouched. Per-world details in each manifest's `repair` block.
+
+### Docs
+- **scope.md honesty pass** (F2/F8/F13): counterfactual outcomes need the unit's full exogenous
+  noise — graded rung-3 queries must target the *posterior* counterfactual; rung 3 is live as
+  machinery but not yet graded anywhere; the control track grades *static* policies against
+  per-regime optima over *finite observed* regimes.
+
 ## [0.37.1] — 2026-06-30
 
 **The prompt's claim mapping (`Claim`, #30) + missing top-level exports fixed (#31)** — plus a
