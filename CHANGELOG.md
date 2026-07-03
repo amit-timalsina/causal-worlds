@@ -3,6 +3,22 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.43.0] — 2026-07-03
+
+**The complete identifiability verdict (F3-large).** `causal_worlds.identify.is_effect_identifiable`
+implements the Shpitser-Pearl ID algorithm in verdict form on the answer-key ADMG — sound and
+complete where `backdoor_identifiability` is only sufficient. Front-door → identifiable (Pearl
+§3.5.2, the flagship fix, pinned by test); bow → hedge → not identifiable.
+
+### Measured
+- Corpus cross-validation: 161 lever→outcome queries, **0 soundness violations** and **7 queries
+  identifiable only via ID** — front-door-like structures already existed in the benchmark,
+  previously mislabeled "interventions-required."
+
+### Added
+- Curated **`tobacco`** world (smoking→tar→cancer, hidden habit): the seed of the
+  identifiable-only-by-front-door benchmark stratum.
+
 ## [0.42.0] — 2026-07-03
 
 **The answer-key is now the exact latent-projection ADMG — the F1 soundness arc closes.** With
