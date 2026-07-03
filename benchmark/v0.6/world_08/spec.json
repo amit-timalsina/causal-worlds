@@ -31,14 +31,14 @@
       "hidden": false
     },
     {
-      "name": "compressor_health",
-      "role": "observable",
-      "hidden": true
-    },
-    {
       "name": "door_open_freq",
       "role": "observable",
       "hidden": false
+    },
+    {
+      "name": "compressor_health_noise",
+      "role": "disturbance",
+      "hidden": true
     }
   ],
   "mechanisms": [
@@ -57,24 +57,19 @@
       "regime_terms": null
     },
     {
-      "target": "compressor_health",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "shelf_demand",
       "terms": [
         {
           "parent": "stockout_rate",
           "coeff": 1.3,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "peak_season",
           "coeff": 0.8,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -87,7 +82,8 @@
         {
           "parent": "shelf_demand",
           "coeff": 1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -98,14 +94,16 @@
       "target": "energy_cost",
       "terms": [
         {
-          "parent": "compressor_health",
-          "coeff": 1.5,
-          "lag": 0
+          "parent": "compressor_health_noise",
+          "coeff": 0.44999999999999996,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "door_open_freq",
           "coeff": 0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -116,28 +114,32 @@
       "target": "spoilage_rate",
       "terms": [
         {
-          "parent": "compressor_health",
-          "coeff": 1.4,
-          "lag": 0
+          "parent": "compressor_health_noise",
+          "coeff": 0.42,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "cooling_setpoint",
           "coeff": 0.7,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
       "regime": "peak_season",
       "regime_terms": [
         {
-          "parent": "compressor_health",
-          "coeff": 1.4,
-          "lag": 0
+          "parent": "compressor_health_noise",
+          "coeff": 0.42,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "cooling_setpoint",
           "coeff": -0.8,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     },
@@ -147,12 +149,14 @@
         {
           "parent": "cooling_setpoint",
           "coeff": 0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
       "regime": null,
       "regime_terms": null
     }
-  ]
+  ],
+  "claim": null
 }

@@ -31,14 +31,14 @@
       "hidden": false
     },
     {
-      "name": "herd_stress_load",
-      "role": "disturbance",
-      "hidden": true
-    },
-    {
       "name": "heat_stress_regime",
       "role": "disturbance",
       "hidden": false
+    },
+    {
+      "name": "herd_stress_load_noise",
+      "role": "disturbance",
+      "hidden": true
     }
   ],
   "mechanisms": [
@@ -48,12 +48,14 @@
         {
           "parent": "feed_energy_mix",
           "coeff": 1.4,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "parlor_temp",
           "coeff": -0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -62,12 +64,14 @@
         {
           "parent": "feed_energy_mix",
           "coeff": -1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "parlor_temp",
           "coeff": -0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     },
@@ -77,7 +81,8 @@
         {
           "parent": "milk_yield",
           "coeff": 1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -88,14 +93,16 @@
       "target": "health_incidents",
       "terms": [
         {
-          "parent": "herd_stress_load",
-          "coeff": 1.5,
-          "lag": 0
+          "parent": "herd_stress_load_noise",
+          "coeff": 0.44999999999999996,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "parlor_temp",
           "coeff": 0.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -106,9 +113,10 @@
       "target": "somatic_cell_count",
       "terms": [
         {
-          "parent": "herd_stress_load",
-          "coeff": 1.6,
-          "lag": 0
+          "parent": "herd_stress_load_noise",
+          "coeff": 0.48,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -130,18 +138,12 @@
       "regime_terms": null
     },
     {
-      "target": "herd_stress_load",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "heat_stress_regime",
       "terms": [],
       "noise_scale": 0.3,
       "regime": null,
       "regime_terms": null
     }
-  ]
+  ],
+  "claim": null
 }

@@ -6,11 +6,6 @@
       "hidden": false
     },
     {
-      "name": "wind_resource",
-      "role": "observable",
-      "hidden": true
-    },
-    {
       "name": "maintenance_hours",
       "role": "controllable",
       "hidden": false
@@ -39,16 +34,14 @@
       "name": "blade_wear",
       "role": "observable",
       "hidden": false
+    },
+    {
+      "name": "wind_resource_noise",
+      "role": "disturbance",
+      "hidden": true
     }
   ],
   "mechanisms": [
-    {
-      "target": "wind_resource",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
     {
       "target": "grid_curtailment",
       "terms": [],
@@ -67,9 +60,10 @@
       "target": "vibration_index",
       "terms": [
         {
-          "parent": "wind_resource",
-          "coeff": 1.4,
-          "lag": 0
+          "parent": "wind_resource_noise",
+          "coeff": 0.42,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -80,14 +74,16 @@
       "target": "blade_wear",
       "terms": [
         {
-          "parent": "wind_resource",
-          "coeff": 1.2,
-          "lag": 0
+          "parent": "wind_resource_noise",
+          "coeff": 0.36,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "turbine_downtime",
           "coeff": 0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -100,7 +96,8 @@
         {
           "parent": "vibration_index",
           "coeff": 1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -113,7 +110,8 @@
         {
           "parent": "maintenance_hours",
           "coeff": 1.3,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -124,40 +122,47 @@
       "target": "power_output",
       "terms": [
         {
-          "parent": "wind_resource",
-          "coeff": 1.6,
-          "lag": 0
+          "parent": "wind_resource_noise",
+          "coeff": 0.48,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "turbine_downtime",
           "coeff": -0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "grid_curtailment",
           "coeff": -1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
       "regime": "grid_regime",
       "regime_terms": [
         {
-          "parent": "wind_resource",
-          "coeff": 1.6,
-          "lag": 0
+          "parent": "wind_resource_noise",
+          "coeff": 0.48,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "turbine_downtime",
           "coeff": -0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "grid_curtailment",
           "coeff": 1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }

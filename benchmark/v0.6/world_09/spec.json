@@ -21,11 +21,6 @@
       "hidden": false
     },
     {
-      "name": "queue_pressure",
-      "role": "observable",
-      "hidden": true
-    },
-    {
       "name": "service_level",
       "role": "observable",
       "hidden": false
@@ -39,6 +34,11 @@
       "name": "peak_hour_flag",
       "role": "disturbance",
       "hidden": false
+    },
+    {
+      "name": "queue_pressure_noise",
+      "role": "disturbance",
+      "hidden": true
     }
   ],
   "mechanisms": [
@@ -57,25 +57,13 @@
       "regime_terms": null
     },
     {
-      "target": "queue_pressure",
-      "terms": [
-        {
-          "parent": "peak_hour_flag",
-          "coeff": 1.3,
-          "lag": 0
-        }
-      ],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "agents_scheduled",
       "terms": [
         {
           "parent": "marketing_push",
           "coeff": 1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -86,14 +74,22 @@
       "target": "call_volume",
       "terms": [
         {
-          "parent": "queue_pressure",
-          "coeff": 1.4,
-          "lag": 0
+          "parent": "peak_hour_flag",
+          "coeff": 1.8199999999999998,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "queue_pressure_noise",
+          "coeff": 0.42,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "marketing_push",
           "coeff": 0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -104,9 +100,16 @@
       "target": "avg_handle_time",
       "terms": [
         {
-          "parent": "queue_pressure",
-          "coeff": 1.2,
-          "lag": 0
+          "parent": "peak_hour_flag",
+          "coeff": 1.56,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "queue_pressure_noise",
+          "coeff": 0.36,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -119,7 +122,8 @@
         {
           "parent": "call_volume",
           "coeff": 1.3,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -132,12 +136,14 @@
         {
           "parent": "agents_scheduled",
           "coeff": 1.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "call_volume",
           "coeff": 0.8,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -146,14 +152,17 @@
         {
           "parent": "agents_scheduled",
           "coeff": -1.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "call_volume",
           "coeff": 0.8,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }

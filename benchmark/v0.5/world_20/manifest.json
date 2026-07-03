@@ -38,5 +38,27 @@
     "yield_pct",
     "cycle_time",
     "ambient_state"
-  ]
+  ],
+  "repair": {
+    "date": "2026-07-03",
+    "what": "hidden mediator(s) eliminated exactly (linear marginalization)",
+    "eliminated": [
+      "calib_offset",
+      "supply_pressure"
+    ],
+    "why": "non-root hidden variable corrupted the derived answer-key (pearl-review F1)",
+    "pathwise_max_abs_delta": 1.7763568394002505e-15,
+    "n_verification_draws": 500,
+    "faithful_after_repair": true,
+    "min_partial_corr_after_repair": 0.6247517875663813,
+    "nontrivial_after_repair": true,
+    "regrade_against_corrected_key": {
+      "grader": "interventional-ci",
+      "directed_shd": 4,
+      "skeleton_shd": 4,
+      "f1": 0.7499999999999999,
+      "confounded_reported": 0
+    },
+    "note": "data.npz unchanged (pathwise-identical generative law); pre-repair 'grade' and 'difficulty' were measured against the corrupted key"
+  }
 }

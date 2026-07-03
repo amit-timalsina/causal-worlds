@@ -41,8 +41,8 @@
       "hidden": false
     },
     {
-      "name": "membrane_health",
-      "role": "observable",
+      "name": "membrane_health_noise",
+      "role": "disturbance",
       "hidden": true
     }
   ],
@@ -52,16 +52,11 @@
       "terms": [
         {
           "parent": "feed_chemistry",
-          "coeff": 1.2
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
-      "target": "membrane_health",
-      "terms": [],
       "noise_scale": 0.3,
       "regime": null,
       "regime_terms": null
@@ -71,15 +66,21 @@
       "terms": [
         {
           "parent": "blower_setpoint",
-          "coeff": 1.5
+          "coeff": 1.5,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "inflow_load",
-          "coeff": 0.8
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "membrane_health",
-          "coeff": -1.1
+          "parent": "membrane_health_noise",
+          "coeff": -0.33,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -91,23 +92,33 @@
       "terms": [
         {
           "parent": "blower_setpoint",
-          "coeff": 1.3
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "recycle_rate",
-          "coeff": 0.9
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "inflow_load",
-          "coeff": -0.7
+          "coeff": -0.7,
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "membrane_health",
-          "coeff": 1.0
+          "parent": "membrane_health_noise",
+          "coeff": 0.3,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "feed_chemistry",
-          "coeff": 0.6
+          "coeff": 0.6,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -115,23 +126,33 @@
       "regime_terms": [
         {
           "parent": "blower_setpoint",
-          "coeff": -1.3
+          "coeff": -1.3,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "recycle_rate",
-          "coeff": 0.9
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "inflow_load",
-          "coeff": -0.7
+          "coeff": -0.7,
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "membrane_health",
-          "coeff": 1.0
+          "parent": "membrane_health_noise",
+          "coeff": 0.3,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "feed_chemistry",
-          "coeff": 0.6
+          "coeff": 0.6,
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     },
@@ -140,7 +161,9 @@
       "terms": [
         {
           "parent": "basin_temp",
-          "coeff": 0.8
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -148,7 +171,9 @@
       "regime_terms": [
         {
           "parent": "basin_temp",
-          "coeff": -0.8
+          "coeff": -0.8,
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     },
@@ -157,12 +182,15 @@
       "terms": [
         {
           "parent": "basin_temp",
-          "coeff": 0.7
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
       "regime": null,
       "regime_terms": null
     }
-  ]
+  ],
+  "claim": null
 }

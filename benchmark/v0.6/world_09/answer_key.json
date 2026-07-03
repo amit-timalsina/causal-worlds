@@ -23,6 +23,14 @@
     [
       "peak_hour_flag",
       "abandonment_rate"
+    ],
+    [
+      "peak_hour_flag",
+      "avg_handle_time"
+    ],
+    [
+      "peak_hour_flag",
+      "call_volume"
     ]
   ],
   "confounded": [

@@ -1,11 +1,6 @@
 {
   "variables": [
     {
-      "name": "barista_morale",
-      "role": "observable",
-      "hidden": true
-    },
-    {
       "name": "weekend",
       "role": "disturbance",
       "hidden": false
@@ -39,6 +34,11 @@
       "name": "daily_margin",
       "role": "outcome",
       "hidden": false
+    },
+    {
+      "name": "barista_morale_noise",
+      "role": "disturbance",
+      "hidden": true
     }
   ],
   "mechanisms": [
@@ -57,18 +57,13 @@
       "regime_terms": null
     },
     {
-      "target": "barista_morale",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "supplier_lead_time",
       "terms": [
         {
-          "parent": "barista_morale",
-          "coeff": -1.1
+          "parent": "barista_morale_noise",
+          "coeff": -0.33,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -80,11 +75,15 @@
       "terms": [
         {
           "parent": "weekend",
-          "coeff": 1.5
+          "coeff": 1.5,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "loyalty_discount",
-          "coeff": 0.8
+          "coeff": 0.8,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -96,11 +95,15 @@
       "terms": [
         {
           "parent": "foot_traffic",
-          "coeff": 1.2
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "barista_morale",
-          "coeff": -0.9
+          "parent": "barista_morale_noise",
+          "coeff": -0.27,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -112,15 +115,21 @@
       "terms": [
         {
           "parent": "foot_traffic",
-          "coeff": 1.3
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "supplier_lead_time",
-          "coeff": -0.7
+          "coeff": -0.7,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "queue_length",
-          "coeff": -0.5
+          "coeff": -0.5,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -132,11 +141,15 @@
       "terms": [
         {
           "parent": "drinks_sold",
-          "coeff": 1.4
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "loyalty_discount",
-          "coeff": -0.9
+          "coeff": -0.9,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -144,13 +157,18 @@
       "regime_terms": [
         {
           "parent": "drinks_sold",
-          "coeff": 1.4
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "loyalty_discount",
-          "coeff": 1.2
+          "coeff": 1.2,
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }

@@ -31,8 +31,8 @@
       "hidden": false
     },
     {
-      "name": "grid_fault",
-      "role": "observable",
+      "name": "grid_fault_noise",
+      "role": "disturbance",
       "hidden": true
     }
   ],
@@ -45,24 +45,19 @@
       "regime_terms": null
     },
     {
-      "target": "grid_fault",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "supply_temp",
       "terms": [
         {
-          "parent": "grid_fault",
-          "coeff": 1.4,
-          "lag": 0
+          "parent": "grid_fault_noise",
+          "coeff": 0.42,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "cold_snap",
           "coeff": 0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -73,14 +68,16 @@
       "target": "pump_energy",
       "terms": [
         {
-          "parent": "grid_fault",
-          "coeff": 1.3,
-          "lag": 0
+          "parent": "grid_fault_noise",
+          "coeff": 0.39,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "cold_snap",
           "coeff": 0.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -93,12 +90,14 @@
         {
           "parent": "return_temp",
           "coeff": 1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "cold_snap",
           "coeff": 0.8,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -111,7 +110,8 @@
         {
           "parent": "supply_temp",
           "coeff": 0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -124,12 +124,14 @@
         {
           "parent": "pump_energy",
           "coeff": 1.3,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "supply_temp",
           "coeff": 0.7,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -138,14 +140,17 @@
         {
           "parent": "pump_energy",
           "coeff": 1.3,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "supply_temp",
           "coeff": -0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }

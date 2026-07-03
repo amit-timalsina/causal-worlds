@@ -31,8 +31,8 @@
       "hidden": false
     },
     {
-      "name": "worker_fatigue",
-      "role": "observable",
+      "name": "worker_fatigue_noise",
+      "role": "disturbance",
       "hidden": true
     }
   ],
@@ -52,30 +52,25 @@
       "regime_terms": null
     },
     {
-      "target": "worker_fatigue",
-      "terms": [
-        {
-          "parent": "peak_season",
-          "coeff": 1.3,
-          "lag": 0
-        }
-      ],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "labor_hours",
       "terms": [
         {
-          "parent": "worker_fatigue",
-          "coeff": 1.1,
-          "lag": 0
+          "parent": "peak_season",
+          "coeff": 1.4300000000000002,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "worker_fatigue_noise",
+          "coeff": 0.33,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "slotting_quality",
           "coeff": 0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -86,9 +81,16 @@
       "target": "shift_pressure",
       "terms": [
         {
-          "parent": "worker_fatigue",
-          "coeff": 1.2,
-          "lag": 0
+          "parent": "peak_season",
+          "coeff": 1.56,
+          "lag": 0,
+          "transform": "identity"
+        },
+        {
+          "parent": "worker_fatigue_noise",
+          "coeff": 0.36,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -101,12 +103,14 @@
         {
           "parent": "mispick_rate",
           "coeff": 1.4,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "slotting_quality",
           "coeff": 0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -119,12 +123,14 @@
         {
           "parent": "slotting_quality",
           "coeff": -1.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "labor_hours",
           "coeff": 0.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -133,14 +139,17 @@
         {
           "parent": "slotting_quality",
           "coeff": 1.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "labor_hours",
           "coeff": 0.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }

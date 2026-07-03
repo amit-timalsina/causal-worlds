@@ -10,7 +10,15 @@
     ],
     [
       "peak_season",
+      "labor_hours"
+    ],
+    [
+      "peak_season",
       "mispick_rate"
+    ],
+    [
+      "peak_season",
+      "shift_pressure"
     ],
     [
       "slotting_quality",

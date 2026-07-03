@@ -37,5 +37,26 @@
     "dock_availability",
     "trip_volume",
     "rider_churn"
-  ]
+  ],
+  "repair": {
+    "date": "2026-07-03",
+    "what": "hidden mediator(s) eliminated exactly (linear marginalization)",
+    "eliminated": [
+      "ridership_demand"
+    ],
+    "why": "non-root hidden variable corrupted the derived answer-key (pearl-review F1)",
+    "pathwise_max_abs_delta": 1.7763568394002505e-15,
+    "n_verification_draws": 500,
+    "faithful_after_repair": true,
+    "min_partial_corr_after_repair": 0.18838562448655352,
+    "nontrivial_after_repair": true,
+    "regrade_against_corrected_key": {
+      "grader": "interventional-ci",
+      "directed_shd": 0,
+      "skeleton_shd": 0,
+      "f1": 1.0,
+      "confounded_reported": 0
+    },
+    "note": "data.npz unchanged (pathwise-identical generative law); pre-repair 'grade' and 'difficulty' were measured against the corrupted key"
+  }
 }

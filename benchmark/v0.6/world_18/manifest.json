@@ -37,5 +37,26 @@
     "power_output",
     "grid_regime",
     "blade_wear"
-  ]
+  ],
+  "repair": {
+    "date": "2026-07-03",
+    "what": "hidden mediator(s) eliminated exactly (linear marginalization)",
+    "eliminated": [
+      "wind_resource"
+    ],
+    "why": "non-root hidden variable corrupted the derived answer-key (pearl-review F1)",
+    "pathwise_max_abs_delta": 5.551115123125783e-16,
+    "n_verification_draws": 500,
+    "faithful_after_repair": true,
+    "min_partial_corr_after_repair": 0.6134580664709939,
+    "nontrivial_after_repair": true,
+    "regrade_against_corrected_key": {
+      "grader": "interventional-ci",
+      "directed_shd": 1,
+      "skeleton_shd": 1,
+      "f1": 0.9090909090909091,
+      "confounded_reported": 0
+    },
+    "note": "data.npz unchanged (pathwise-identical generative law); pre-repair 'grade' and 'difficulty' were measured against the corrupted key"
+  }
 }

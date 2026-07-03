@@ -10,8 +10,11 @@ Reads raw ``spec.json`` (not ``load_bundle``, which now rightly refuses corrupte
 Exit code 1 if any corrupted bundle is found.
 
 Run: ``uv run python evals/f1a-audit/audit.py``
-First run (2026-07-03): 26 of 85 bundles corrupted — v0.2: 3/12, v0.5: 8/35, v0.6: 12/26,
-v0.7: 3/11.
+First run (2026-07-03): 27 of 84 bundles flagged — v0.2: 3/12, v0.5: 8/35, v0.6: 13/26,
+v0.7: 3/11. Of the 31 offending hidden variables, 3 were genuine mediators with
+parents (wrong answer keys: v0.5/world_10, v0.6/world_09, v0.6/world_28) and 28 were noise-only
+``terms: []`` declarations (correct keys, non-canonical form). All were exactly repairable
+(linear consumption) and were repaired in place by ``repair.py`` the same day; audit now reports 0.
 """
 
 import json

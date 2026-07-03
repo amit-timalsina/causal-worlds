@@ -31,24 +31,17 @@
       "hidden": false
     },
     {
-      "name": "fraud_pressure",
-      "role": "disturbance",
-      "hidden": true
-    },
-    {
       "name": "regime_holiday",
       "role": "disturbance",
       "hidden": false
+    },
+    {
+      "name": "fraud_pressure_noise",
+      "role": "disturbance",
+      "hidden": true
     }
   ],
   "mechanisms": [
-    {
-      "target": "fraud_pressure",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
     {
       "target": "market_stress",
       "terms": [],
@@ -69,7 +62,8 @@
         {
           "parent": "market_stress",
           "coeff": 1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -80,14 +74,16 @@
       "target": "false_positive_rate",
       "terms": [
         {
-          "parent": "fraud_pressure",
-          "coeff": 1.3,
-          "lag": 0
+          "parent": "fraud_pressure_noise",
+          "coeff": 0.39,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "alert_threshold",
           "coeff": -0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -100,7 +96,8 @@
         {
           "parent": "review_latency",
           "coeff": 1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -111,14 +108,16 @@
       "target": "review_latency",
       "terms": [
         {
-          "parent": "fraud_pressure",
-          "coeff": 0.9,
-          "lag": 0
+          "parent": "fraud_pressure_noise",
+          "coeff": 0.27,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "market_stress",
           "coeff": 0.7,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -131,12 +130,14 @@
         {
           "parent": "alert_threshold",
           "coeff": 1.4,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "false_positive_rate",
           "coeff": 0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -145,14 +146,17 @@
         {
           "parent": "alert_threshold",
           "coeff": -1.4,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "false_positive_rate",
           "coeff": 0.6,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }

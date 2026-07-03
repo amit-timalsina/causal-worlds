@@ -26,11 +26,6 @@
       "hidden": false
     },
     {
-      "name": "market_heat",
-      "role": "disturbance",
-      "hidden": true
-    },
-    {
       "name": "event_regime",
       "role": "disturbance",
       "hidden": false
@@ -39,16 +34,14 @@
       "name": "completed_trips",
       "role": "outcome",
       "hidden": false
+    },
+    {
+      "name": "market_heat_noise",
+      "role": "disturbance",
+      "hidden": true
     }
   ],
   "mechanisms": [
-    {
-      "target": "market_heat",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
     {
       "target": "event_regime",
       "terms": [],
@@ -60,9 +53,10 @@
       "target": "surge_multiplier",
       "terms": [
         {
-          "parent": "market_heat",
-          "coeff": 1.3,
-          "lag": 0
+          "parent": "market_heat_noise",
+          "coeff": 0.39,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -73,9 +67,10 @@
       "target": "rider_demand",
       "terms": [
         {
-          "parent": "market_heat",
-          "coeff": 1.5,
-          "lag": 0
+          "parent": "market_heat_noise",
+          "coeff": 0.44999999999999996,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -88,7 +83,8 @@
         {
           "parent": "surge_multiplier",
           "coeff": 1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -97,7 +93,8 @@
         {
           "parent": "surge_multiplier",
           "coeff": -1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     },
@@ -107,7 +104,8 @@
         {
           "parent": "wait_time",
           "coeff": -1.4,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -120,12 +118,14 @@
         {
           "parent": "rider_demand",
           "coeff": 0.9,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "driver_supply",
           "coeff": -1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -138,17 +138,20 @@
         {
           "parent": "driver_supply",
           "coeff": 1.5,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "cancellation_rate",
           "coeff": -1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
       "regime": null,
       "regime_terms": null
     }
-  ]
+  ],
+  "claim": null
 }

@@ -6,6 +6,10 @@
     ],
     [
       "is_holiday",
+      "price_level"
+    ],
+    [
+      "is_holiday",
       "trip_volume"
     ],
     [
@@ -30,7 +34,15 @@
     ],
     [
       "weather_severity",
+      "price_level"
+    ],
+    [
+      "weather_severity",
       "rider_churn"
+    ],
+    [
+      "weather_severity",
+      "trip_volume"
     ]
   ],
   "confounded": []

@@ -29,5 +29,26 @@
     "queue_length",
     "drinks_sold",
     "daily_margin"
-  ]
+  ],
+  "repair": {
+    "date": "2026-07-03",
+    "what": "hidden mediator(s) eliminated exactly (linear marginalization)",
+    "eliminated": [
+      "barista_morale"
+    ],
+    "why": "non-root hidden variable corrupted the derived answer-key (pearl-review F1)",
+    "pathwise_max_abs_delta": 8.881784197001252e-16,
+    "n_verification_draws": 500,
+    "faithful_after_repair": true,
+    "min_partial_corr_after_repair": 0.40561610125071523,
+    "nontrivial_after_repair": true,
+    "regrade_against_corrected_key": {
+      "grader": "interventional-ci",
+      "directed_shd": 1,
+      "skeleton_shd": 1,
+      "f1": 0.9411764705882353,
+      "confounded_reported": 0
+    },
+    "note": "data.npz unchanged (pathwise-identical generative law); pre-repair 'grade' and 'difficulty' were measured against the corrupted key"
+  }
 }

@@ -36,26 +36,20 @@
       "hidden": false
     },
     {
-      "name": "acuity_index",
-      "role": "observable",
+      "name": "acuity_index_noise",
+      "role": "disturbance",
       "hidden": true
     }
   ],
   "mechanisms": [
     {
-      "target": "acuity_index",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "patient_inflow",
       "terms": [
         {
-          "parent": "acuity_index",
-          "coeff": 1.3,
-          "lag": 0
+          "parent": "acuity_index_noise",
+          "coeff": 0.39,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -82,7 +76,8 @@
         {
           "parent": "boarding_pressure",
           "coeff": 1.1,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -95,12 +90,14 @@
         {
           "parent": "wait_time",
           "coeff": 1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "acuity_index",
-          "coeff": 0.9,
-          "lag": 0
+          "parent": "acuity_index_noise",
+          "coeff": 0.27,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -113,12 +110,14 @@
         {
           "parent": "triage_nurses",
           "coeff": -1.4,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "boarding_pressure",
           "coeff": 1.0,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -131,12 +130,14 @@
         {
           "parent": "beds_open",
           "coeff": -1.2,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "triage_nurses",
           "coeff": -0.8,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -145,14 +146,17 @@
         {
           "parent": "beds_open",
           "coeff": 1.3,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "triage_nurses",
           "coeff": -0.8,
-          "lag": 0
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }

@@ -36,37 +36,25 @@
       "hidden": false
     },
     {
-      "name": "platform_maturity",
-      "role": "observable",
+      "name": "market_sentiment_noise",
+      "role": "disturbance",
       "hidden": true
     },
     {
-      "name": "market_sentiment",
-      "role": "observable",
+      "name": "platform_maturity_noise",
+      "role": "disturbance",
       "hidden": true
     }
   ],
   "mechanisms": [
     {
-      "target": "platform_maturity",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
-      "target": "market_sentiment",
-      "terms": [],
-      "noise_scale": 0.3,
-      "regime": null,
-      "regime_terms": null
-    },
-    {
       "target": "inbound_volume",
       "terms": [
         {
-          "parent": "market_sentiment",
-          "coeff": -1.2
+          "parent": "market_sentiment_noise",
+          "coeff": -0.36,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -77,8 +65,10 @@
       "target": "bot_coverage",
       "terms": [
         {
-          "parent": "platform_maturity",
-          "coeff": 1.1
+          "parent": "platform_maturity_noise",
+          "coeff": 0.33,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -90,15 +80,21 @@
       "terms": [
         {
           "parent": "agent_shift_load",
-          "coeff": 1.3
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "bot_coverage",
-          "coeff": 0.9
+          "coeff": 0.9,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "inbound_volume",
-          "coeff": -0.8
+          "coeff": -0.8,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -106,15 +102,21 @@
       "regime_terms": [
         {
           "parent": "agent_shift_load",
-          "coeff": 1.3
+          "coeff": 1.3,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "bot_coverage",
-          "coeff": -1.0
+          "coeff": -1.0,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "inbound_volume",
-          "coeff": -0.8
+          "coeff": -0.8,
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     },
@@ -123,11 +125,15 @@
       "terms": [
         {
           "parent": "resolution_speed",
-          "coeff": 1.0
+          "coeff": 1.0,
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "platform_maturity",
-          "coeff": 0.8
+          "parent": "platform_maturity_noise",
+          "coeff": 0.24,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -139,15 +145,21 @@
       "terms": [
         {
           "parent": "satisfaction_index",
-          "coeff": 1.4
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "agent_shift_load",
-          "coeff": 0.7
+          "coeff": 0.7,
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "market_sentiment",
-          "coeff": 0.9
+          "parent": "market_sentiment_noise",
+          "coeff": 0.27,
+          "lag": 0,
+          "transform": "identity"
         }
       ],
       "noise_scale": 0.3,
@@ -155,17 +167,24 @@
       "regime_terms": [
         {
           "parent": "satisfaction_index",
-          "coeff": 1.4
+          "coeff": 1.4,
+          "lag": 0,
+          "transform": "identity"
         },
         {
           "parent": "agent_shift_load",
-          "coeff": -0.8
+          "coeff": -0.8,
+          "lag": 0,
+          "transform": "identity"
         },
         {
-          "parent": "market_sentiment",
-          "coeff": 0.9
+          "parent": "market_sentiment_noise",
+          "coeff": 0.27,
+          "lag": 0,
+          "transform": "identity"
         }
       ]
     }
-  ]
+  ],
+  "claim": null
 }
