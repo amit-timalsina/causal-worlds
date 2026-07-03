@@ -44,6 +44,8 @@ Hard requirements:
 Definitions you will be asked to use:
 - A HIDDEN confounder = a latent variable (hidden=true) that directly causes TWO OR MORE observed
   variables having NO direct edge between them (they correlate without causation — the trap).
+  A hidden variable must be exogenous: NEVER give a mechanism to a hidden variable (no hidden
+  mediators, no hidden-to-hidden chains — such a spec is invalid and will be rejected).
 - A REGIME flip = a binary disturbance named as 'regime' on a mechanism, with a key coefficient's
   SIGN FLIPPED in 'regime_terms' vs 'terms' (a lever's effect reverses between regimes)."""
 

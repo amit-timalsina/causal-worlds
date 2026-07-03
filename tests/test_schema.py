@@ -12,6 +12,7 @@ from causal_worlds.schema import (
     DanglingReferenceError,
     DuplicateMechanismError,
     Mechanism,
+    NonRootHiddenError,
     Role,
     RoleError,
     Term,
@@ -127,6 +128,48 @@ def test_duplicate_mechanism_rejected():
     )
     with pytest.raises(DuplicateMechanismError):
         validate(spec)
+
+
+def test_hidden_mediator_rejected():
+    # marketing -> (hidden) word_of_mouth -> sales: the derived key would say "no edges" while
+    # do(marketing) still moves sales — the key would contradict its own simulator.
+    spec = Spec(
+        variables=(
+            Variable("marketing", Role.CONTROLLABLE),
+            Variable("word_of_mouth", Role.DISTURBANCE, hidden=True),
+            Variable("sales", Role.OUTCOME),
+        ),
+        mechanisms=(
+            Mechanism("word_of_mouth", (Term("marketing", 1.0),)),
+            Mechanism("sales", (Term("word_of_mouth", 1.0),)),
+        ),
+    )
+    with pytest.raises(NonRootHiddenError):
+        validate(spec)
+
+
+def test_hidden_chain_rejected():
+    # L1 -> L2 (both hidden): confounding via a hidden ancestor the key cannot represent.
+    spec = Spec(
+        variables=(
+            Variable("lever", Role.CONTROLLABLE),
+            Variable("L1", Role.DISTURBANCE, hidden=True),
+            Variable("L2", Role.DISTURBANCE, hidden=True),
+            Variable("kpi", Role.OUTCOME),
+        ),
+        mechanisms=(
+            Mechanism("L2", (Term("L1", 0.9),)),
+            Mechanism("kpi", (Term("L2", 0.8), Term("lever", 0.5))),
+        ),
+    )
+    with pytest.raises(NonRootHiddenError):
+        validate(spec)
+
+
+def test_hidden_root_confounder_with_direct_edge_stays_valid():
+    # A "bow": L -> foot and L -> overtime coexist with foot -> overtime. Allowed — the key keeps
+    # the edge and (for now) drops the confounding; only non-root hidden variables are invalid.
+    validate(_coffee())  # should not raise
 
 
 def test_missing_controllable_rejected():

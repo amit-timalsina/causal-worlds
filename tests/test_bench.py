@@ -10,7 +10,9 @@ from causal_worlds.bench import grade_bundle, grade_spec
 from causal_worlds.cli import app
 
 runner = CliRunner()
-_BUNDLE = Path("benchmark/v0.2/world_00")  # a committed bundle
+# world_00 is F1-corrupted (non-root hidden variable — see docs/pearl-review.md and
+# evals/f1a-audit/audit.py); world_01 is a clean committed bundle.
+_BUNDLE = Path("benchmark/v0.2/world_01")
 
 
 class _PerfectDiscoverer:

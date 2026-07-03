@@ -200,6 +200,10 @@ class NonStationaryError(SpecError):
     """A temporal feedback cycle is explosive — its dynamics have no stationarity guarantee."""
 
 
+class NonRootHiddenError(SpecError):
+    """A mechanism targets a hidden variable — hidden variables must be exogenous roots."""
+
+
 def _parents(mechanism: Mechanism) -> set[str]:
     """Return every variable that directly drives a mechanism's target (incl. the regime switch)."""
     parents = {term.parent for term in mechanism.terms}
@@ -234,6 +238,8 @@ def validate(spec: WorldSpec) -> None:
         RoleError: No observed controllable variable, or no observed outcome.
         CyclicGraphError: The declared causal graph is cyclic.
         ClaimError: A declared claim names a non-observed variable, or the same variable twice.
+        NonRootHiddenError: A mechanism targets a hidden variable (a hidden mediator/chain —
+            the derived answer-key cannot represent it and would contradict the data).
         NonStationaryError: A lagged self-loop is explosive (unbounded nonlinear feedback, or
             linear autoregression with total ``sum |coeff| >= 1``).
     """
@@ -264,6 +270,7 @@ def validate(spec: WorldSpec) -> None:
         raise RoleError(msg)
 
     _validate_claim(spec)
+    _ensure_hidden_are_roots(spec)
     _ensure_acyclic(spec)
     _ensure_stationary(spec)
 
@@ -390,8 +397,32 @@ def _ensure_acyclic(spec: WorldSpec) -> None:
             walk(variable.name)
 
 
+def _ensure_hidden_are_roots(spec: WorldSpec) -> None:
+    """Reject any mechanism that targets a hidden variable (a hidden mediator or hidden chain).
+
+    :func:`answer_key` projects the spec onto its observed variables; that projection is correct
+    only when every hidden variable is an exogenous root (a latent common cause). A hidden variable
+    *with* a mechanism is a hidden mediator: its incoming and outgoing influence would vanish from
+    the key while still driving the data, so the key would contradict the world's own
+    interventional behavior (docs/pearl-review.md, F1).
+    """
+    hidden = {variable.name for variable in spec.variables if variable.hidden}
+    for mechanism in spec.mechanisms:
+        if mechanism.target in hidden:
+            msg = (
+                f"mechanism targets hidden variable {mechanism.target!r}; hidden variables must "
+                "be exogenous roots — a hidden mediator corrupts the derived answer-key"
+            )
+            raise NonRootHiddenError(msg)
+
+
 def answer_key(spec: WorldSpec) -> AnswerKey:
     """Derive the ground-truth answer-key (observed edges + confounded pairs) from a spec.
+
+    The key is the latent projection of the spec onto its observed variables — correct because
+    :func:`validate` forces every hidden variable to be an exogenous root. A pair that shares a
+    hidden parent AND has a direct edge keeps only the edge; the confounding behind it is not
+    represented in the key (an ADMG key is future work — docs/pearl-review.md, F10).
 
     Args:
         spec: A spec that has passed :func:`validate`.
