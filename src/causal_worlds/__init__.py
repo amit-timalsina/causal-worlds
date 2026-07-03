@@ -86,6 +86,7 @@ from causal_worlds.gates import GateReport, run_gates
 from causal_worlds.generate import AdmittedWorld, NotAdmittedError, generate
 from causal_worlds.judge import GeminiJudge, build_gemini_judge
 from causal_worlds.obs import LangfuseTracer, NullTracer, Tracer, build_langfuse_tracer
+from causal_worlds.project import EliminationError, eliminate_hidden_mediators
 from causal_worlds.protocols import (
     Author,
     Controller,
@@ -159,6 +160,7 @@ __all__ = [
     "DuplicateMechanismError",
     "Edges",
     "Elicitor",
+    "EliminationError",
     "FaithfulnessReport",
     "FakeAuthor",
     "FakeElicitor",
@@ -229,6 +231,7 @@ __all__ = [
     "counterfactual_temporal",
     "default_objective",
     "directed_shd",
+    "eliminate_hidden_mediators",
     "f1",
     "force_ready",
     "generate",
