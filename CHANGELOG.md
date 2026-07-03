@@ -3,6 +3,37 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.39.0] — 2026-07-03
+
+**The benchmark now grades what it preaches: all three rungs, with built-in floors.** Wave 2 of
+the Pearl review ([docs/pearl-review.md](docs/pearl-review.md) F2/F8/F9). Until now the discovery
+grader scored graph edges only; "all three rungs live" was machinery, not measurement.
+
+### Added
+- **Posterior counterfactuals (F2)** — `posterior_counterfactual(spec, CounterfactualQuery)`
+  computes P(X_do | evidence) **exactly** for linear-Gaussian worlds (Gaussian conditioning of the
+  exogenous noise on a fully-observed factual row; regime branches pinned by the observed switch).
+  With no hidden variables it collapses to the point counterfactual; with hidden noise the stds
+  carry the irreducible rung-3 uncertainty. Validated against 60k-particle importance sampling.
+  This is Pearl's Thm 7.1.7 done right: the point counterfactual Y_x(u) needs latent access no
+  test-taker has — grading against it was ill-posed. Fails loud (`PosteriorError`) on
+  nonlinear/temporal specs, hidden regime switches, partial evidence.
+- **Rung-3 grading (F8)** — `grade_counterfactual(spec, predictor)`: a
+  `CounterfactualPredictor` (new protocol; sees the substrate and the query, never the spec or
+  hidden noise) replays factual units under interventions, scored by absolute error against the
+  exact posterior means. Every grade carries the `PersistencePredictor` floor ("nothing changes")
+  on the same queries. `counterfactual_queries` samples factual rows from the raw world and
+  cycles lever interventions.
+- **Rung-2 effect grading (F9)** — `grade_effects(spec, predictor)`: an `EffectPredictor` (new
+  protocol) predicts E[target | do(lever=value)] over a lever × outcome × value grid
+  (`effect_queries`); truth is large-sample interventional simulation on the true world —
+  model-free, so nonlinear worlds grade too. Floor: `ObservationalMeanPredictor` ("no causal
+  knowledge"). Two discoverers with identical SHD no longer tie when their implied effects differ.
+
+### Docs
+- scope.md: "all three rungs are live" is now a *measured* claim for linear cross-sectional
+  worlds; pearl-review F2/F8/F9 marked done.
+
 ## [0.38.0] — 2026-07-03
 
 **The Pearl-review release: the answer-key is now provably the latent projection.** A soundness

@@ -1,3 +1,3 @@
 """Single source of truth for the package version (imported by ``__init__`` and the manifest)."""
 
-__version__ = "0.38.0"
+__version__ = "0.39.0"
