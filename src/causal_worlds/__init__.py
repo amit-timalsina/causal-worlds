@@ -21,7 +21,15 @@ from causal_worlds.baselines import (
     PcDiscoverer,
     pooled_interventional_sample,
 )
-from causal_worlds.bench import grade_bundle, grade_spec, grade_temporal_spec
+from causal_worlds.bench import (
+    CounterfactualGrade,
+    PersistencePredictor,
+    counterfactual_queries,
+    grade_bundle,
+    grade_counterfactual,
+    grade_spec,
+    grade_temporal_spec,
+)
 from causal_worlds.brief import WorldBrief, is_complete, missing_fields, render
 from causal_worlds.config import Settings
 from causal_worlds.container import Container, build_container
@@ -97,6 +105,7 @@ from causal_worlds.project import EliminationError, eliminate_hidden_mediators
 from causal_worlds.protocols import (
     Author,
     Controller,
+    CounterfactualPredictor,
     Discoverer,
     Edges,
     Elicitor,
@@ -158,6 +167,8 @@ __all__ = [
     "ControlReport",
     "Controller",
     "CorrelationalController",
+    "CounterfactualGrade",
+    "CounterfactualPredictor",
     "CounterfactualQuery",
     "CounterfactualResult",
     "CyclicGraphError",
@@ -196,6 +207,7 @@ __all__ = [
     "NullTracer",
     "PcDiscoverer",
     "PcmciPlusDiscoverer",
+    "PersistencePredictor",
     "PerturbationReport",
     "PosteriorCounterfactual",
     "PosteriorError",
@@ -240,6 +252,7 @@ __all__ = [
     "check_faithfulness",
     "control_substrate",
     "counterfactual",
+    "counterfactual_queries",
     "counterfactual_temporal",
     "default_objective",
     "directed_shd",
@@ -250,6 +263,7 @@ __all__ = [
     "grade_bundle",
     "grade_control",
     "grade_controller",
+    "grade_counterfactual",
     "grade_spec",
     "grade_temporal_spec",
     "has_nonlinear_terms",

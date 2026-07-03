@@ -138,6 +138,9 @@ variance of Y_x given only observed evidence.
 **Status:** armed, not yet firing — no eval currently grades counterfactuals (F8). It fires the day
 rung-3 grading ships, which `docs/scope.md` §1a says is the plan.
 
+**Status: DONE 2026-07-03** — `causal_worlds.posterior.posterior_counterfactual` (closed-form
+linear-Gaussian; validated against 60k-particle importance sampling; fails loud outside scope).
+
 **Candidate fix (medium):** a **posterior-counterfactual** module: ground truth for graded rung-3
 queries = P(Y_x | e_observed) — closed-form Gaussian conditioning in linear-Gaussian worlds (the
 hidden noise posterior is jointly Gaussian with the observations); Monte-Carlo over P(u_hidden|e)
@@ -310,8 +313,11 @@ correct-by-construction survives both upgrades — engineering, not research:
 `docs/scope.md:63-70` claims all three rungs; `counterfactual`/`abduct`/`predict` are exported and
 used by **zero** evals, gates, or CLI paths (grep across `evals/`, `benchmark/`, `spikes/`). The
 grader scores edges only. Direct "measured, not asserted" violation. **Fix (medium, depends on
-F2):** wire posterior-counterfactual queries into grading; until then, soften the scope.md claim to
-"rung-3 machinery shipped; rung-3 *grading* open".
+F2):** wire posterior-counterfactual queries into grading. **Status: DONE 2026-07-03** —
+`grade_counterfactual` + `CounterfactualPredictor` protocol + `counterfactual_queries` in
+`bench.py`: replay graded by absolute error against the exact posterior means, every report
+carrying its own persistence-floor baseline. Scope: linear cross-sectional worlds (the posterior's
+exact domain); nonlinear/temporal refuse loudly. scope.md claim updated to match.
 
 ### F9. Discovery grading is graph-only — no interventional-query or effect scoring
 

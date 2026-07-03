@@ -69,9 +69,10 @@ the known SCM:
 > (abduction recovers each unit's noise in closed form, then re-runs the SCM under `do` with that noise held
 > fixed). The control track is shipped (optimal-policy answer-key, `grade_control`, `regret_under_perturbation`,
 > Gym). Counterfactuals cover **both** cross-sectional units (`counterfactual`) and temporal trajectories
-> under a sustained intervention (`counterfactual_temporal`). All three rungs are live **as machinery** —
-> honest caveats (2026-07-03, [pearl-review.md](pearl-review.md)): rung-3 queries are not yet *graded* anywhere
-> (F8), and the control track grades **static** policies against per-regime optima over **finite observed**
+> under a sustained intervention (`counterfactual_temporal`). All three rungs are live —
+> rung 3 is now **graded** (`grade_counterfactual`: replay scored against the exact *posterior*
+> counterfactual, with a persistence floor baseline; linear cross-sectional worlds — F2/F8 closed
+> 2026-07-03). Remaining caveat ([pearl-review.md](pearl-review.md)): the control track grades **static** policies against per-regime optima over **finite observed**
 > regimes — conditional (state-dependent) policies and sequential plans are not yet scoreable (F13).
 
 The control **score** is **regret vs. the known optimum** and — the load-bearing one for the World Models thesis —

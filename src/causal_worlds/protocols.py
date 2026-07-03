@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
     from causal_worlds.brief import WorldBrief
     from causal_worlds.control import ControlObjective
+    from causal_worlds.posterior import CounterfactualQuery
     from causal_worlds.sample import FloatArray, Sample
     from causal_worlds.schema import WorldSpec
 
@@ -91,6 +92,22 @@ class Discoverer(Protocol):
 
     def recover(self, substrate: Substrate, *, seed: int) -> Edges:
         """Recover directed edges, driving its own observational + interventional sampling."""
+        ...
+
+
+@runtime_checkable
+class CounterfactualPredictor(Protocol):
+    """A rung-3 test-taker: replay a factual unit under an intervention.
+
+    It sees the substrate (it may sample and ``do()``-experiment to learn the world) and one
+    query — a fully-observed factual row plus the intervention — but never the spec or the unit's
+    hidden noise. It is graded against the exact posterior counterfactual (pearl-review F2/F8).
+    """
+
+    def replay(
+        self, substrate: Substrate, query: CounterfactualQuery, *, seed: int
+    ) -> Mapping[str, float]:
+        """Predict the posterior-mean value of every observed variable under the query's ``do``."""
         ...
 
 
