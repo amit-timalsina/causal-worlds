@@ -373,6 +373,11 @@ the same choice that makes rules and strategies gradable.
 axes discovery methods differ on most, so they are where fictional narrowness costs the most
 ranking validity.
 
+- **Status (2026-07-03): noise families SHIPPED** — `NoiseFamily` (gaussian/laplace/uniform,
+  variance-matched so `noise_scale` is always the std) on both roots (`Variable.noise_family`)
+  and mechanisms (`Mechanism.noise_family`); sampling/abduction family-aware; posterior refuses
+  non-Gaussian (exactness guard); serde backward-compatible; author prompt carries the knob.
+  Interaction terms remain open.
 - **Discovery track — expand aggressively.** The graph answer key is form-agnostic:
   correct-by-construction is untouched by any mechanism family. Priorities, by value: **(1)
   non-Gaussian noise** — the counterintuitive win: it makes linear worlds *more* observationally

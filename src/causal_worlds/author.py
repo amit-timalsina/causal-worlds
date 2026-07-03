@@ -46,6 +46,9 @@ Definitions you will be asked to use:
   variables having NO direct edge between them (they correlate without causation — the trap).
   A hidden variable must be exogenous: NEVER give a mechanism to a hidden variable (no hidden
   mediators, no hidden-to-hidden chains — such a spec is invalid and will be rejected).
+- Noise family: 'noise_family' may be 'gaussian' (default), 'laplace' (heavy-tailed), or
+  'uniform' (bounded) on a mechanism or root variable. Non-Gaussian noise makes a linear world
+  MORE identifiable from observational data alone — use it only when the structure target asks.
 - A REGIME flip = a binary disturbance named as 'regime' on a mechanism, with a key coefficient's
   SIGN FLIPPED in 'regime_terms' vs 'terms' (a lever's effect reverses between regimes)."""
 

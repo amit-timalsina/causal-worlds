@@ -168,5 +168,12 @@ def _eliminate(spec: WorldSpec, name: str) -> WorldSpec:
         for mechanism in mechanisms
         for term in (*mechanism.terms, *(mechanism.regime_terms or ()))
     ):
-        variables += (Variable(substitution.noise_root, Role.DISTURBANCE, hidden=True),)
+        variables += (
+            Variable(
+                substitution.noise_root,
+                Role.DISTURBANCE,
+                hidden=True,
+                noise_family=mediator.noise_family,
+            ),
+        )
     return replace(spec, variables=variables, mechanisms=tuple(mechanisms))

@@ -130,6 +130,7 @@ class ScmSubstrate:
         self._order = _topological_order(spec)
         self._mechanisms = {mechanism.target: mechanism for mechanism in spec.mechanisms}
         self._regime_vars = {m.regime for m in spec.mechanisms if m.regime is not None}
+        self._root_families = {v.name: v.noise_family for v in spec.variables}
         self._observed = tuple(v.name for v in spec.variables if not v.hidden)
         self._max_lag = _max_lag(spec)
         self._standardize = standardize
@@ -178,11 +179,11 @@ class ScmSubstrate:
         return data
 
     def _sample_root(self, name: str, n: int, rng: np.random.Generator) -> FloatArray:
-        """A variable with no mechanism: a binary switch if it's a regime, else standard normal."""
+        """A variable with no mechanism: a binary switch if it's a regime, else its family(0, 1)."""
         if name in self._regime_vars:
             out: FloatArray = rng.integers(0, 2, n).astype(np.float64)
             return out
-        noise: FloatArray = rng.normal(0.0, _ROOT_SCALE, n)
+        noise: FloatArray = self._root_families[name].draw(rng, _ROOT_SCALE, n)
         return noise
 
     def _apply(
@@ -198,7 +199,7 @@ class ScmSubstrate:
             switched = self._combine(mechanism.regime_terms, values, n)
             on = values[mechanism.regime] > _REGIME_ON
             out = np.where(on, switched, out)
-        out = out + rng.normal(0.0, mechanism.noise_scale, n)
+        out = out + mechanism.noise_family.draw(rng, mechanism.noise_scale, n)
         return out
 
     @staticmethod
@@ -244,7 +245,7 @@ class ScmSubstrate:
         """One timestep of an exogenous root: binary if a regime switch, else standard normal."""
         if name in self._regime_vars:
             return float(rng.integers(0, 2))
-        return float(rng.normal(0.0, _ROOT_SCALE))
+        return self._root_families[name].draw_one(rng, _ROOT_SCALE)
 
     def _step(
         self, mechanism: Mechanism, history: dict[str, FloatArray], t: int, rng: np.random.Generator
@@ -254,7 +255,7 @@ class ScmSubstrate:
         regime, regime_terms = mechanism.regime, mechanism.regime_terms
         if regime is not None and regime_terms is not None and history[regime][t] > _REGIME_ON:
             out = self._combine_at(regime_terms, history, t)
-        return out + float(rng.normal(0.0, mechanism.noise_scale))
+        return out + mechanism.noise_family.draw_one(rng, mechanism.noise_scale)
 
     @staticmethod
     def _combine_at(terms: tuple[Term, ...], history: dict[str, FloatArray], t: int) -> float:

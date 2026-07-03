@@ -45,7 +45,7 @@ def test_bundle_round_trips(tmp_path):
     assert loaded.manifest["anti_cliche"] is True  # benchmark-grade by default
     # the load-bearing assumptions are declared per bundle, not silently assumed (F11)
     assert "causal_markov" in loaded.manifest["assumptions"]
-    assert "additive_gaussian_noise" in loaded.manifest["assumptions"]
+    assert "additive_noise" in loaded.manifest["assumptions"]
     assert "canonical_latents" in loaded.manifest["assumptions"]
 
 

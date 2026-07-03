@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from causal_worlds.errors import CausalWorldsError
-from causal_worlds.schema import WorldSpec, has_nonlinear_terms, validate
+from causal_worlds.schema import NoiseFamily, WorldSpec, has_nonlinear_terms, validate
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -120,6 +120,12 @@ def _require_supported(spec: WorldSpec) -> None:
     """Linear + cross-sectional + observed regime switches, or raise."""
     if has_nonlinear_terms(spec):
         msg = "posterior_counterfactual is closed-form for linear worlds only (nonlinear terms)"
+        raise PosteriorError(msg)
+    families = {v.noise_family for v in spec.variables} | {m.noise_family for m in spec.mechanisms}
+    if families != {NoiseFamily.GAUSSIAN}:
+        msg = (
+            "posterior_counterfactual is exact for all-Gaussian noise only (Gaussian conditioning)"
+        )
         raise PosteriorError(msg)
     if any(
         term.lag > 0

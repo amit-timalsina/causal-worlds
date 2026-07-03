@@ -125,11 +125,11 @@ def _draw_noise(spec: WorldSpec, rng: np.random.Generator) -> Assignment:
     for variable in spec.variables:
         name = variable.name
         if name in mechanisms:
-            noise[name] = float(rng.normal(0.0, mechanisms[name].noise_scale))
+            noise[name] = mechanisms[name].noise_family.draw_one(rng, mechanisms[name].noise_scale)
         elif name in regime_vars:
             noise[name] = float(rng.integers(0, 2))
         else:
-            noise[name] = float(rng.normal(0.0, _ROOT_SCALE))
+            noise[name] = variable.noise_family.draw_one(rng, _ROOT_SCALE)
     return noise
 
 

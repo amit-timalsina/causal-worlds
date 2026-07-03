@@ -11,7 +11,16 @@ Field descriptions are written for the *author* LLM: they are the contract the m
 
 from pydantic import BaseModel, Field
 
-from causal_worlds.schema import Claim, Mechanism, Role, Term, Transform, Variable, WorldSpec
+from causal_worlds.schema import (
+    Claim,
+    Mechanism,
+    NoiseFamily,
+    Role,
+    Term,
+    Transform,
+    Variable,
+    WorldSpec,
+)
 
 
 class TermModel(BaseModel):
@@ -48,6 +57,14 @@ class VariableModel(BaseModel):
             "observed controllable and one observed outcome."
         )
     )
+    noise_family: NoiseFamily = Field(
+        default=NoiseFamily.GAUSSIAN,
+        description=(
+            "For an exogenous root (no mechanism): its noise distribution — gaussian (default), "
+            "laplace (heavy-tailed), or uniform (bounded); std is always 1. Ignored for regime "
+            "switches and mechanism-driven variables."
+        ),
+    )
     hidden: bool = Field(
         default=False,
         description="True for a latent common cause (confounder) that is NOT emitted in the data.",
@@ -55,7 +72,9 @@ class VariableModel(BaseModel):
 
     def to_variable(self) -> Variable:
         """Convert to the frozen core :class:`Variable`."""
-        return Variable(name=self.name, role=self.role, hidden=self.hidden)
+        return Variable(
+            name=self.name, role=self.role, hidden=self.hidden, noise_family=self.noise_family
+        )
 
 
 class MechanismModel(BaseModel):
@@ -67,7 +86,14 @@ class MechanismModel(BaseModel):
         description="Parent terms in the default regime; empty means an exogenous root (noise).",
     )
     noise_scale: float = Field(
-        default=0.3, description="Standard deviation of the additive Gaussian noise (> 0)."
+        default=0.3, description="Standard deviation of the additive noise (> 0)."
+    )
+    noise_family: NoiseFamily = Field(
+        default=NoiseFamily.GAUSSIAN,
+        description=(
+            "Distribution of the additive noise: gaussian (default), laplace (heavy-tailed), or "
+            "uniform (bounded). Variance-matched: noise_scale is always the std."
+        ),
     )
     regime: str | None = Field(
         default=None,
@@ -94,6 +120,7 @@ class MechanismModel(BaseModel):
             noise_scale=self.noise_scale,
             regime=self.regime,
             regime_terms=regime_terms,
+            noise_family=self.noise_family,
         )
 
 
@@ -140,7 +167,12 @@ class WorldSpecModel(BaseModel):
         """Build the boundary model from a frozen core :class:`WorldSpec`."""
         return cls(
             variables=[
-                VariableModel(name=variable.name, role=variable.role, hidden=variable.hidden)
+                VariableModel(
+                    name=variable.name,
+                    role=variable.role,
+                    hidden=variable.hidden,
+                    noise_family=variable.noise_family,
+                )
                 for variable in spec.variables
             ],
             mechanisms=[
@@ -151,6 +183,7 @@ class WorldSpecModel(BaseModel):
                         for t in mechanism.terms
                     ],
                     noise_scale=mechanism.noise_scale,
+                    noise_family=mechanism.noise_family,
                     regime=mechanism.regime,
                     regime_terms=(
                         [

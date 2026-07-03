@@ -30,6 +30,38 @@ class Role(StrEnum):
     OUTCOME = "outcome"
 
 
+class NoiseFamily(StrEnum):
+    """The additive-noise distribution — variance-matched, so ``scale`` is always the std.
+
+    Additivity is the rung-3 red line: abduction (``noise = factual - f(parents)``) stays
+    closed-form for **every** family, so counterfactual ground truth remains exact. The *family*
+    is the identifiability knob (pearl-review, Axis B): non-Gaussian noise makes linear worlds
+    *more* observationally identifiable (LiNGAM-family orientability) while stressing every method
+    that silently assumes Gaussianity. ``GAUSSIAN`` is the default, so existing worlds are
+    unchanged; posterior counterfactuals are exact for all-Gaussian worlds only.
+    """
+
+    GAUSSIAN = "gaussian"
+    LAPLACE = "laplace"  # heavy-tailed
+    UNIFORM = "uniform"  # bounded, sub-Gaussian
+
+    def draw(self, rng: np.random.Generator, scale: float, n: int) -> _FloatArray:
+        """Draw ``n`` samples with mean 0 and standard deviation ``scale``."""
+        if self is NoiseFamily.LAPLACE:
+            return rng.laplace(0.0, scale / _SQRT2, n)
+        if self is NoiseFamily.UNIFORM:
+            return rng.uniform(-_SQRT3 * scale, _SQRT3 * scale, n)
+        return rng.normal(0.0, scale, n)
+
+    def draw_one(self, rng: np.random.Generator, scale: float) -> float:
+        """Draw a single sample with mean 0 and standard deviation ``scale``."""
+        return float(self.draw(rng, scale, 1)[0])
+
+
+_SQRT2 = float(np.sqrt(2.0))  # Laplace(b): std = b·√2, so b = scale/√2
+_SQRT3 = float(np.sqrt(3.0))  # Uniform(-a, a): std = a/√3, so a = √3·scale
+
+
 class Transform(StrEnum):
     """A nonlinearity applied to a parent *before* its coefficient: ``coeff·f(parent)``.
 
@@ -86,11 +118,16 @@ _BOUNDED: frozenset[Transform] = frozenset({Transform.TANH})
 
 @dataclass(frozen=True, slots=True)
 class Variable:
-    """A variable in a world. Hidden variables drive sampling but are not emitted as data."""
+    """A variable in a world. Hidden variables drive sampling but are not emitted as data.
+
+    ``noise_family`` applies when the variable is an exogenous root (no mechanism): the root
+    samples ``family(0, std=1)``. Regime switches ignore it (they are Bernoulli by definition).
+    """
 
     name: str
     role: Role
     hidden: bool = False
+    noise_family: NoiseFamily = NoiseFamily.GAUSSIAN
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +166,7 @@ class Mechanism:
     noise_scale: float = 0.3
     regime: str | None = None
     regime_terms: tuple[Term, ...] | None = None
+    noise_family: NoiseFamily = NoiseFamily.GAUSSIAN
 
 
 @dataclass(frozen=True, slots=True)

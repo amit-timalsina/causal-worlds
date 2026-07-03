@@ -37,9 +37,11 @@ _ASSUMPTIONS: dict[str, str] = {
         "every hidden variable is an exogenous root (validate() enforces NonRootHiddenError), "
         "so the derived answer-key is the latent projection of the spec"
     ),
-    "additive_gaussian_noise": (
-        "noise is additive Gaussian everywhere; additivity is what makes rung-3 counterfactuals "
-        "unique (abduction is closed-form) — non-additive noise would break the answer-key"
+    "additive_noise": (
+        "noise is ADDITIVE everywhere — the rung-3 red line: additivity is what makes "
+        "counterfactuals unique (abduction is closed-form); non-additive noise would break the "
+        "answer-key. The noise FAMILY (gaussian default / laplace / uniform, variance-matched) is "
+        "a declared per-world knob; posterior counterfactuals are exact for all-Gaussian worlds"
     ),
     "faithfulness_floor": (
         "every declared edge induces |partial correlation| >= 0.05 given the target's other "
