@@ -385,6 +385,12 @@ Mediators are only *excluded* from adjustment sets; natural direct/indirect effe
 computed or graded; no benchmark stratum exercises front-door identification (ties F3, F9).
 **Fix (large, later):** mediation queries as a rung-2.5 grading axis once F9's query scoring exists.
 
+**Direct/indirect decomposition DONE 2026-07-03** — `causal_worlds.mediation.mediation_effects`
+splits a cause's total effect into `direct` (the cause→outcome edge coefficient) and `indirect`
+(everything through mediators), exact path analysis on linear worlds, regime-marginalised;
+nonlinear worlds refused. Natural-effects grading of an agent's *decomposition* (not just totals)
+is the remaining rung-2.5 axis.
+
 ---
 
 ## Expansion roadmap — richer decisions × richer worlds

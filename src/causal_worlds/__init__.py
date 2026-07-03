@@ -106,6 +106,7 @@ from causal_worlds.from_edges import WeightedEdge, world_from_edges
 from causal_worlds.gates import GateReport, run_gates
 from causal_worlds.generate import AdmittedWorld, NotAdmittedError, generate
 from causal_worlds.judge import GeminiJudge, build_gemini_judge
+from causal_worlds.mediation import MediationEffects, mediation_effects
 from causal_worlds.obs import LangfuseTracer, NullTracer, Tracer, build_langfuse_tracer
 from causal_worlds.posterior import (
     CounterfactualQuery,
@@ -222,6 +223,7 @@ __all__ = [
     "LoadedBundle",
     "LpcmciDiscoverer",
     "Mechanism",
+    "MediationEffects",
     "NoiseFamily",
     "NonRootHiddenError",
     "NonStationaryError",
@@ -299,6 +301,7 @@ __all__ = [
     "is_nontrivial",
     "lever_effects",
     "load_bundle",
+    "mediation_effects",
     "missing_fields",
     "optimal_conditional_policy",
     "optimal_policy",
