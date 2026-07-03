@@ -1,6 +1,10 @@
 # Pearl review — findings & change candidates
 
-> **Status:** review findings (2026-07-03), input to planning. Not a plan, not a commitment — each
+> **Status: EXECUTED (2026-07-03).** All thirteen findings closed or measured across eight
+> releases (v0.38.0-v0.45.0); per-finding statuses inline. Remaining open threads are listed in
+> each finding's status block (LQG/Kalman for hidden-state plans; temporal ID; judge-side
+> identity flagging; held-out author templates; matching F5's axes to a named target domain).
+> Originally: review findings (2026-07-03), input to planning. Not a plan, not a commitment — each
 > finding names its evidence, its grounding in Pearl's *Causality: Models, Reasoning, and Inference*
 > (2nd ed.), a failure mode, and a candidate fix with a size guess. Sequencing proposal at the end.
 > Line numbers are as of v0.37.1 (`799d393`); every citation was verified against the code, not
