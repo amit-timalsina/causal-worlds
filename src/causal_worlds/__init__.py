@@ -39,6 +39,7 @@ from causal_worlds.brief import WorldBrief, is_complete, missing_fields, render
 from causal_worlds.config import Settings
 from causal_worlds.container import Container, build_container
 from causal_worlds.control import (
+    ConditionalControlReport,
     ControlObjective,
     ControlReport,
     CorrelationalController,
@@ -50,9 +51,11 @@ from causal_worlds.control import (
     backdoor_identifiability,
     control_substrate,
     default_objective,
+    grade_conditional_control,
     grade_control,
     grade_controller,
     lever_effects,
+    optimal_conditional_policy,
     optimal_policy,
     regime_configs,
     regime_optimal_policy,
@@ -169,6 +172,7 @@ __all__ = [
     "ClaimModel",
     "ClaudeAuthor",
     "ClaudeElicitor",
+    "ConditionalControlReport",
     "Container",
     "ControlObjective",
     "ControlReport",
@@ -274,6 +278,7 @@ __all__ = [
     "force_ready",
     "generate",
     "grade_bundle",
+    "grade_conditional_control",
     "grade_control",
     "grade_controller",
     "grade_counterfactual",
@@ -286,6 +291,7 @@ __all__ = [
     "lever_effects",
     "load_bundle",
     "missing_fields",
+    "optimal_conditional_policy",
     "optimal_policy",
     "pooled_interventional_sample",
     "population_covariance",

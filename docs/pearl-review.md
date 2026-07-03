@@ -301,6 +301,12 @@ flatters methods (e.g. GIES) that assume perfect known-target do-data.
 reward) is exactly the family where species 2 and 3 have *exact classical answer keys*, so
 correct-by-construction survives both upgrades — engineering, not research:
 
+- **Species 2 (observed-regime case) — DONE 2026-07-03.** `optimal_conditional_policy` (the
+  exact per-regime-branch optimum) + `grade_conditional_control` (regret vs the regime-aware
+  optimum, plus `value_of_adaptation` = best-conditional minus best-static — the species-2
+  non-triviality gate). Closes the species-1→2 gap for the observed-regime case, which *is* the
+  stay-optimal-under-shift thesis. General continuous-context `g(Z)` and sequential plans
+  (species 3, LQR/LQG) remain open.
 - **Species 2 (medium):** the optimal conditional rule is *linear in the observed context*,
   closed-form from the SCM covariance (the same `(I−B)⁻¹` machinery). Needs: `do` accepts
   callables evaluated in topological order (validity rule: a rule may only read non-descendants of

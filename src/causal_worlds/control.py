@@ -258,6 +258,87 @@ def grade_controller(
 
 
 # --------------------------------------------------------------------------- #
+# Conditional (state-dependent) policies — Pearl Ch. 4 species 2 (pearl-review F13).
+# A *static* policy plays one fixed lever vector; a *conditional* policy is a rule
+# ``do(u = g(regime))`` that reads the observed regime and adapts. Pearl proves species 2 is
+# strictly more powerful than species 1 — and it is precisely the product's "stay optimal under
+# shift" skill. On the observed-regime case the exact answer-key already exists: the optimal
+# conditional policy is ``regime -> regime_optimal_policy(regime)``, closed-form per branch.
+# --------------------------------------------------------------------------- #
+def _regime_key(regime_on: set[str]) -> str:
+    """A stable label for a regime configuration (the set of switches that are on)."""
+    return "+".join(sorted(regime_on)) or "baseline"
+
+
+def optimal_conditional_policy(
+    spec: WorldSpec, objective: ControlObjective
+) -> dict[str, dict[str, float]]:
+    """The exact optimal conditional policy: each regime configuration to its branch optimum.
+
+    Keys are :func:`_regime_key` labels; values are the regime-aware optimal lever vectors. This is
+    Pearl's species-2 optimum for the observed-regime case, closed-form on linear-quadratic worlds
+    (each branch reuses :func:`regime_optimal_policy`).
+    """
+    return {
+        _regime_key(on): regime_optimal_policy(spec, objective, on) for on in regime_configs(spec)
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class ConditionalControlReport:
+    """How a conditional policy did vs the regime-aware optimum, and vs the best static policy.
+
+    ``regret`` is the mean gap to the regime-aware optimum across regime configurations.
+    ``value_of_adaptation`` is how much the optimal *conditional* policy beats the optimal *static*
+    one on this world (species 2 minus species 1): ~0 means the world does not actually reward
+    adaptation, so it cannot test the stay-optimal-under-shift skill — the species-2 analogue of
+    the control-track non-triviality gate (scope §7 gate 8).
+    """
+
+    regret: float
+    per_regime: dict[str, float]
+    value_of_adaptation: float
+
+
+def grade_conditional_control(
+    spec: WorldSpec,
+    objective: ControlObjective,
+    policy: Mapping[str, Mapping[str, float]],
+    *,
+    seed: int,
+) -> ConditionalControlReport:
+    """Grade a conditional policy (regime label -> lever vector) against the regime-aware optimum.
+
+    The policy is a table keyed by :func:`_regime_key`; each regime configuration is pinned via
+    ``do`` and the policy's chosen branch is scored against that branch's optimum. Also reports the
+    world's value-of-adaptation (best conditional minus best static), so a world that does not
+    reward adaptation is visibly flagged rather than silently passing.
+    """
+    substrate = control_substrate(spec)
+    regimes = _regime_vars(spec)
+    static_best = optimal_policy(spec, objective)
+    per_regime: dict[str, float] = {}
+    conditional_gap = 0.0
+    for on in regime_configs(spec):
+        label = _regime_key(on)
+        pin = {name: (1.0 if name in on else 0.0) for name in regimes}
+        aware = regime_optimal_policy(spec, objective, on)
+        best = expected_reward(substrate, objective, aware, seed=seed, regime=pin)
+        chosen = policy.get(label, static_best)
+        got = expected_reward(substrate, objective, chosen, seed=seed, regime=pin)
+        per_regime[label] = best - got
+        conditional_gap += best - expected_reward(
+            substrate, objective, static_best, seed=seed, regime=pin
+        )
+    n = len(per_regime)
+    return ConditionalControlReport(
+        regret=sum(per_regime.values()) / n if n else 0.0,
+        per_regime=per_regime,
+        value_of_adaptation=conditional_gap / n if n else 0.0,
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Reference baseline controllers (#27) — the control analogue of the sortnregress
 # discovery baselines: two calibration points that bracket what the levers can achieve.
 # Both estimate each lever's effect from the (raw) substrate, then play u*_i = effect_i / cost.
