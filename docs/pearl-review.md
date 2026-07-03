@@ -326,6 +326,10 @@ error — while ground-truth effects already exist (`control.py:133-162`, `lever
 discoverers with equal SHD can imply wildly different effects. Ch. 1/3: the graph is the carrier of
 queries, not the deliverable. **Fix (medium):** add an interventional-query score (agent predicts
 E[Y|do(X=x)] for sampled queries; graded against substrate truth) alongside SHD/F1.
+**Status: DONE 2026-07-03** — `grade_effects` + `EffectPredictor` protocol + `effect_queries`
+(lever × outcome × value grid) in `bench.py`; truth is large-sample interventional simulation
+(model-free — covers nonlinear worlds), with the observational-mean floor graded on the same
+queries as the built-in baseline.
 
 ### F10. No ADMG truth object; confounding scoring is one-sided
 

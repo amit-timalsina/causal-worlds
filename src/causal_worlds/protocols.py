@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Protocol, runtime_checkable
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
+    from causal_worlds.bench import EffectQuery
     from causal_worlds.brief import WorldBrief
     from causal_worlds.control import ControlObjective
     from causal_worlds.posterior import CounterfactualQuery
@@ -92,6 +93,19 @@ class Discoverer(Protocol):
 
     def recover(self, substrate: Substrate, *, seed: int) -> Edges:
         """Recover directed edges, driving its own observational + interventional sampling."""
+        ...
+
+
+@runtime_checkable
+class EffectPredictor(Protocol):
+    """A rung-2 test-taker: predict the interventional mean E[target | do(lever = value)].
+
+    It sees the substrate (it may sample and ``do()``-experiment to learn the world) and one
+    query, never the spec. Graded against large-sample interventional truth (pearl-review F9).
+    """
+
+    def effect(self, substrate: Substrate, query: EffectQuery, *, seed: int) -> float:
+        """Predict E[target | do(lever = value)] for the query."""
         ...
 
 
