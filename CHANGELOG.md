@@ -3,6 +3,26 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.48.0] — 2026-07-04
+
+**Issue-triage release: the two open substrate footguns, closed.**
+
+### Fixed (breaking, subtle)
+- **#21 — do() contrasts survive the default substrate.** Standardization now applies **frozen
+  reference constants** (one compile-time observational pass, 20k rows / 2k temporal steps)
+  instead of each batch's own moments. Previously, across-batch interventional contrasts on the
+  *default* (standardized) substrate silently collapsed to 0.0 — an ATE consumer got all zeros
+  (the issue's repro: coffee demand→sales, 0.0 → 0.611). iSCM anti-leakage is preserved (children
+  still read unit-scale parents; within-batch structure is affine-identical); do-shifts survive,
+  rescaled by 1/std(target). Standardized batches are now ~unit-scale within sampling error rather
+  than exactly zero-mean per batch; same-seed output differs numerically from earlier versions.
+
+### Added
+- **#22 — per-regime effects, consumer-facing.** `regime_lever_effects(spec, objective)` (each
+  regime configuration's closed-form lever→outcome effects) and `regime_dependent_edges(spec)`
+  (which declared edges flip/rescale across regimes). A sign-flipping lever no longer reads as
+  "no effect": coffee's price→demand is −1 on weekdays, +1 on weekends, ~0 only in the aggregate.
+
 ## [0.47.0] — 2026-07-03
 
 Maintenance re-release of the 0.42.0–0.46.0 feature set under a new version after a repository
