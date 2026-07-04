@@ -60,6 +60,8 @@ from causal_worlds.control import (
     optimal_conditional_policy,
     optimal_policy,
     regime_configs,
+    regime_dependent_edges,
+    regime_lever_effects,
     regime_optimal_policy,
     regret_under_perturbation,
 )
@@ -342,6 +344,8 @@ __all__ = [
     "r2sortability",
     "randomized_target",
     "regime_configs",
+    "regime_dependent_edges",
+    "regime_lever_effects",
     "regime_optimal_policy",
     "regret_under_perturbation",
     "render",

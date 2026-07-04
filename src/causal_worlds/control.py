@@ -162,6 +162,39 @@ def lever_effects(spec: WorldSpec, objective: ControlObjective) -> dict[str, flo
     return {lever: sum(e[lever] for e in per) / len(per) for lever in objective.levers}
 
 
+def regime_lever_effects(
+    spec: WorldSpec, objective: ControlObjective
+) -> dict[str, dict[str, float]]:
+    """Per regime configuration, each lever's total effect on the outcome — closed form (#22).
+
+    The aggregate :func:`lever_effects` marginalises over regimes, so a sign-flipping edge nets to
+    ~0 and reads as "no lever" — hiding exactly the conditional structure the benchmark rewards.
+    This exposes the per-regime story: keys are regime labels ("baseline", "weekend", ...), values
+    map each lever to its total effect *in that regime*.
+    """
+    return {_regime_key(on): _config_effects(spec, objective, on) for on in regime_configs(spec)}
+
+
+def regime_dependent_edges(spec: WorldSpec) -> frozenset[tuple[str, str]]:
+    """The declared edges whose coefficient changes across regime branches (#22).
+
+    A consumer can use this to know which effects must be read per-regime (sign-flips and
+    rescalings) rather than in aggregate.
+    """
+    out: set[tuple[str, str]] = set()
+    for mechanism in spec.mechanisms:
+        if mechanism.regime is None or mechanism.regime_terms is None:
+            continue
+        base = {t.parent: t.coeff for t in mechanism.terms}
+        flipped = {t.parent: t.coeff for t in mechanism.regime_terms}
+        out.update(
+            (parent, mechanism.target)
+            for parent in set(base) | set(flipped)
+            if base.get(parent, 0.0) != flipped.get(parent, 0.0)
+        )
+    return frozenset(out)
+
+
 def optimal_policy(spec: WorldSpec, objective: ControlObjective) -> dict[str, float]:
     """The (regime-blind) reward-maximising levers — LQ optimum ``u*_i = effect_i / cost``."""
     effects = lever_effects(spec, objective)

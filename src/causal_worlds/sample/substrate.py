@@ -26,30 +26,28 @@ _ROOT_SCALE = 1.0  # an exogenous root (no mechanism, not a regime switch) ~ N(0
 _REGIME_ON = 0.5  # a regime switch variable is "on" where its value exceeds this
 _BURN_IN = 200  # temporal: discard this many leading steps so the series settles
 _STD_EPS = 1e-9  # columns below this std are left as-is (avoid divide-by-zero)
+_FREEZE_N = 20_000  # reference rows used to freeze the standardization constants (issue #21)
+_FREEZE_N_TEMPORAL = 2_000  # reference steps for the temporal constants
+_FREEZE_SEED = 20_260_703  # internal seed for the reference run (independent of user seeds)
 _MAX_BINARY = 2  # columns with <= this many unique values are left as-is (regimes/switches)
 
 
-def _standardize_column(column: FloatArray) -> FloatArray:
-    """Z-score a continuous column; return a binary/regime column ({0, 1}) untouched.
-
-    Standardizing a regime switch would turn its {0, 1} values into z-scores and break the grader's
-    regime-stratification; and a binary column carries no order giveaway anyway. So we only rescale
-    columns with more than two distinct values (and never a (near-)constant one).
-    """
+def _affine_of(column: FloatArray) -> tuple[float, float]:
+    """The frozen (mean, std) for a column — (0, 0) means "leave untouched" (binary/constant)."""
     if len(np.unique(column)) <= _MAX_BINARY:
-        return column
+        return (0.0, 0.0)
     std = float(column.std())
     if std < _STD_EPS:
+        return (0.0, 0.0)
+    return (float(column.mean()), std)
+
+
+def _apply_affine(column: FloatArray, affine: tuple[float, float]) -> FloatArray:
+    """Apply a frozen standardization; the (0, 0) sentinel leaves the column untouched."""
+    mean, std = affine
+    if std == 0.0:
         return column
-    standardized: FloatArray = (column - column.mean()) / std
-    return standardized
-
-
-def _standardize(data: FloatArray) -> FloatArray:
-    """Post-hoc: z-score every continuous column of an emitted matrix (used for temporal series)."""
-    out: FloatArray = data.astype(np.float64, copy=True)
-    for col in range(data.shape[1]):
-        out[:, col] = _standardize_column(data[:, col])
+    out: FloatArray = (column - mean) / std
     return out
 
 
@@ -140,6 +138,18 @@ class ScmSubstrate:
         self._intervenable = intervenable(spec)
         self._max_lag = _max_lag(spec)
         self._standardize = standardize
+        # Frozen standardization constants (issue #21): per-BATCH z-scoring re-centres every
+        # sample call, silently erasing across-batch do() contrasts. Freezing the constants from
+        # one reference observational run keeps the iSCM anti-leakage property (children read
+        # unit-scale parents) while making standardization a FIXED affine map — so interventional
+        # shifts survive, merely rescaled by 1/std(target).
+        self._affine: dict[str, tuple[float, float]] = {}
+        self._temporal_affine: list[tuple[float, float]] = []
+        if standardize:
+            if self._max_lag == 0:
+                self._freeze_cross_sectional()
+            else:
+                self._freeze_temporal()
 
     @property
     def variables(self) -> tuple[str, ...]:
@@ -168,9 +178,32 @@ class ScmSubstrate:
             data = self._sample_cross_sectional(n, forced, rng)  # iSCM applied in-loop
         else:
             data = self._sample_temporal(n, forced, rng)
-            if self._standardize:
-                data = _standardize(data)  # post-hoc: per-step iSCM is ill-defined for series
+            if self._standardize:  # frozen constants (#21): do() contrasts survive across batches
+                data = np.column_stack(
+                    [
+                        _apply_affine(data[:, j], self._temporal_affine[j])
+                        for j in range(data.shape[1])
+                    ]
+                )
         return Sample(variables=self._observed, data=data, intervened=frozenset(forced))
+
+    def _freeze_cross_sectional(self) -> None:
+        """One reference observational run; record each variable's iSCM (mean, std)."""
+        rng = np.random.default_rng(_FREEZE_SEED)
+        values: dict[str, FloatArray] = {}
+        for name in self._order:
+            if name in self._mechanisms:
+                column = self._apply(self._mechanisms[name], values, _FREEZE_N, rng)
+            else:
+                column = self._sample_root(name, _FREEZE_N, rng)
+            self._affine[name] = _affine_of(column)
+            values[name] = _apply_affine(column, self._affine[name])
+
+    def _freeze_temporal(self) -> None:
+        """One reference observational rollout; record each observed column's (mean, std)."""
+        rng = np.random.default_rng(_FREEZE_SEED)
+        data = self._sample_temporal(_FREEZE_N_TEMPORAL, {}, rng)
+        self._temporal_affine = [_affine_of(data[:, j]) for j in range(data.shape[1])]
 
     # -- cross-sectional (i.i.d. rows) -------------------------------------------------------------
 
@@ -192,7 +225,9 @@ class ScmSubstrate:
                 column = self._apply(self._mechanisms[name], values, n, rng)
             else:
                 column = self._sample_root(name, n, rng)
-            values[name] = _standardize_column(column) if self._standardize else column
+            values[name] = (
+                _apply_affine(column, self._affine[name]) if self._standardize else column
+            )
         data: FloatArray = np.column_stack([values[name] for name in self._observed])
         return data
 

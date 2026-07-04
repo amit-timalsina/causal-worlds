@@ -62,10 +62,13 @@ def test_intervention_propagates_to_descendant():
 
 
 def test_standardize_zscores_continuous_but_leaves_regimes():
+    # Since #21, standardization uses FROZEN reference constants (a fixed affine map), not each
+    # batch's own moments — so a fresh batch is ~unit-scale within sampling error, not exactly.
+    # (Exact per-batch zeroing was precisely the behavior that erased do() contrasts.)
     sub = build_substrate(_coffee())  # standardized by default
     data = sub.sample(3000, seed=1).data
     regime = sub.variables.index("R")  # binary regime — left as-is ({0, 1})
-    sales = sub.variables.index("sales")  # continuous — z-scored
+    sales = sub.variables.index("sales")  # continuous — z-scored by the frozen constants
     assert set(np.unique(data[:, regime])) <= {0.0, 1.0}
-    assert abs(data[:, sales].mean()) < 1e-6
-    assert abs(data[:, sales].std() - 1.0) < 1e-6
+    assert abs(data[:, sales].mean()) < 0.06
+    assert abs(data[:, sales].std() - 1.0) < 0.06
