@@ -42,8 +42,9 @@ approach are **validated** (see [docs/validation.md](docs/validation.md)); this 
 - [docs/architecture.md](docs/architecture.md) — the finalized system design (pipeline, seams, data contract, DI,
   config, artifact, elicitation).
 - [docs/engineering.md](docs/engineering.md) — the binding code-quality + research guidelines.
-- [docs/pearl-review.md](docs/pearl-review.md) — 2026-07-03 soundness/validity review vs. Pearl's
-  *Causality* (F1–F13, severity-ranked, fix waves + the decisions×worlds expansion roadmap).
-  **F1/F2 are open S1 soundness flaws** — consult before touching `answer_key`, hidden variables,
-  gates, counterfactual grading, the control policy type, or mechanism/noise families.
+- [docs/pearl-review.md](docs/pearl-review.md) — the 2026-07-03 soundness/validity review vs.
+  Pearl's *Causality* (F1–F13), **EXECUTED**: all findings closed or measured across v0.38–v0.48;
+  per-finding statuses inline. Still the map of *why* the answer-key/ADMG, mechanism-kind,
+  posterior-counterfactual, and plans semantics are what they are — consult before changing any of
+  them.
 - `spikes/` — the validation spikes (research; the proof, not the implementation).

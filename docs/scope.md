@@ -72,8 +72,10 @@ the known SCM:
 > under a sustained intervention (`counterfactual_temporal`). All three rungs are live —
 > rung 3 is now **graded** (`grade_counterfactual`: replay scored against the exact *posterior*
 > counterfactual, with a persistence floor baseline; linear cross-sectional worlds — F2/F8 closed
-> 2026-07-03). Remaining caveat ([pearl-review.md](pearl-review.md)): the control track grades **static** policies against per-regime optima over **finite observed**
-> regimes — conditional (state-dependent) policies and sequential plans are not yet scoreable (F13).
+> 2026-07-03). F13 closed 2026-07-03/04: **conditional policies** are graded
+> (`grade_conditional_control`, value-of-adaptation) and **sequential plans** have exact
+> finite-horizon optima (`causal_worlds.plans`, DP/LQG — hidden-state worlds filtered via Kalman,
+> no latent access). Remaining out-of-scope: nonlinear × adaptive control (no certifiable optimum).
 
 The control **score** is **regret vs. the known optimum** and — the load-bearing one for the World Models thesis —
 **regret *under perturbation*** (does a policy *stay* near-optimal when the regime shifts?). That is precisely what
@@ -120,7 +122,9 @@ composing** these donors and filling the two genuinely-novel pieces (§7).
 - **Dataset:** the emitted multivariate time-series (+ an event trace for discrete-event worlds).
 - **Answer-key:** an open causal-world schema — variables (with roles: controllable / observable / disturbance /
   outcome), a causal graph (edges with direction + lag), functional forms / mechanisms, and regimes. *(Discovery
-  key — Stage 1.)* Mechanisms are **additive**: `X = Σ coeffᵢ·fᵢ(parentᵢ) + Gaussian noise`, where each `fᵢ` is a
+  key — Stage 1.)* Mechanisms are **additive**: `X = Σ coeffᵢ·fᵢ(parentᵢ) + noise` (noise family declared per
+  mechanism: gaussian default / laplace / uniform, variance-matched — additivity is the rung-3 red
+  line), where each `fᵢ` is a
   declared :class:`Transform` (identity → the linear-Gaussian default; or `square`/`cube`/`tanh`/`relu`/`abs` → an
   *additive-nonlinear* world, issue #10). Additive noise keeps abduction closed-form (counterfactuals stay exact)
   and leaves the edge set — and so the answer-key — unchanged. **Still open:** interaction terms (products of two
@@ -199,7 +203,9 @@ A generated world is admitted to the benchmark only if it passes **measured** ga
   optimal policy is correct-by-construction from the known SCM), but its *execution* is open — (a) authoring a
   coherent **objective + action space + perturbation model** from prose, gate-passing, anti-cliché (a degenerate
   objective whose optimum is "do nothing" is the control analogue of a name-guessable graph); (b) keeping the
-  **optimal-policy solver tractable** for nonlinear/temporal worlds (closed-form only covers linear-Gaussian +
-  quadratic cost); (c) a **counterfactual engine** correct under regime switches. These are the Stage-2 build risks.
+  **optimal-policy solver tractable** for nonlinear/temporal worlds *(temporal linear: SOLVED
+  2026-07-03 — exact DP/LQG plans; nonlinear remains open, Tier-2 certified-ε is the roadmap)*;
+  (c) a **counterfactual engine** correct under regime switches *(posterior counterfactuals pin
+  observed regimes — shipped)*. These are the Stage-2 build risks.
 - *(Deferred with their milestones:)* the discrete-event substrate + topology→graph projection; the
   describe-a-world amplifier + conversational elicitation UX.

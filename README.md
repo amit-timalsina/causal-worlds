@@ -244,14 +244,19 @@ simulated-DAG leakage, difficulty-as-descriptor, anti-cliché role leakage) are 
 1. **An executable SCM** — sample observational data and `do()`-intervene, deterministically by seed.
 2. **A time-series dataset** — the observed variables (the input to a discovery method).
 3. **An answer key** — the declared causal edges + the hidden-confounded pairs, derived from the spec.
-4. **A manifest** — full provenance (models, grader version, seed, difficulty) and an honesty label.
+4. **A manifest** — full provenance (models, grader version, seed, difficulty), the declared
+   load-bearing **assumptions** (causal Markov, canonical latents, additive noise, faithfulness
+   floor), and an honesty label.
 
 ## Concepts
 
-- **Spec / IR** — variables (with roles, incl. hidden), additive mechanisms (linear-Gaussian by
-  default; per-term `Transform`s give additive-nonlinear forms like `square`), regime sign-flips.
-- **Answer key** — directed edges over *observed* variables + the hidden-confounded pairs; *derived*
-  from the spec, never stored separately, so they can't disagree.
+- **Spec / IR** — variables (with roles, incl. hidden — hidden must be exogenous roots), additive
+  mechanisms (linear by default; per-term `Transform`s give additive-nonlinear forms; per-mechanism
+  `NoiseFamily` and `MechanismKind` declare the noise shape and law/identity/policy status), regime
+  sign-flips.
+- **Answer key** — the exact latent-projection **ADMG**: directed edges over *observed* variables +
+  every hidden-confounded pair (bows included); *derived* from the spec, never stored separately,
+  so they can't disagree.
 - **Gates** — T1 validity · T2 sample-sanity · T3 faithfulness (grader-independent) · T4 anti-cliché
   (named prior recovers < half *and* a name+role-blind prior stays near chance). All must pass to admit.
 - **Reference grader** — an interventional-CI discoverer that uses `do()` data to tell *confounding*
@@ -261,7 +266,8 @@ Depth: [`docs/foundations.md`](docs/foundations.md) (are these worlds *truly* ca
 rungs, grounded in Pearl/Wright/Haavelmo) · [`docs/scope.md`](docs/scope.md) ·
 [`docs/hld.md`](docs/hld.md) · [`docs/lld.md`](docs/lld.md) ·
 [`docs/architecture.md`](docs/architecture.md) · [`docs/findings.md`](docs/findings.md) ·
-[`docs/validation.md`](docs/validation.md).
+[`docs/validation.md`](docs/validation.md) · [`docs/pearl-review.md`](docs/pearl-review.md) (the
+executed soundness/validity review the v0.38–v0.48 sprint implemented).
 
 ## Roadmap
 
@@ -269,11 +275,31 @@ Shipped: NL authoring · independent judge + anti-cliché gate · artifact persi
 crossover · a structural-difficulty axis · a 26-world hardened benchmark (`v0.6`) · **temporal worlds**
 (lagged edges + autoregression) and **time-series grading** (PCMCI+, LPCMCI, VARLiNGAM, Granger) ·
 **conversational elicitation** · the **control track** (by-construction optimal policy, regret, and
-regret-under-perturbation) + a **Gymnasium env** · **graph renderers** (Mermaid / DOT).
-**additive-nonlinear mechanisms** (`square`/`tanh`/… transforms — the built-in `braking` world's stopping
-distance grows with **speed²**, which linear discovery can't see; [#10](https://github.com/noumenal-ai/causal-worlds/issues/10)).
-Next: nonlinear **interactions** (products of parents) + a post-nonlinear form, and a temporal
-benchmark *set* (n>1). Tracked as [issues](https://github.com/noumenal-ai/causal-worlds/issues).
+regret-under-perturbation) + a **Gymnasium env** · **graph renderers** (Mermaid / DOT) ·
+**additive-nonlinear mechanisms** (`square`/`tanh`/… — the `braking` world's stopping distance grows
+with **speed²**; [#10](https://github.com/noumenal-ai/causal-worlds/issues/10)).
+
+**The Pearl-review sprint (v0.38–v0.48, [docs/pearl-review.md](docs/pearl-review.md)):** the answer
+key is now the exact **latent-projection ADMG** (hidden variables must be exogenous roots; bows
+represented; `eliminate_hidden_mediators` repairs non-canonical specs) · **all three rungs graded**
+(posterior counterfactuals + replay grading, interventional effect grading, with floor baselines
+built into every grade) · **bidirected/ADMG scoring** (latent-aware methods credited for `X↔Y`) ·
+**noise families** (`gaussian`/`laplace`/`uniform` — the identifiability knob; additive stays the
+rung-3 red line) · the **complete ID-algorithm verdict** (`is_effect_identifiable`; front-door →
+identifiable, bow → hedge; temporal variant on the unrolled episodic ADMG) · **mechanism kinds**
+(`law`/`identity`/`policy` — `do()` on an accounting identity is refused; undeclared identities
+screened at T3) · **conditional policies and sequential plans** (per-regime optima,
+value-of-adaptation; exact finite-horizon plans by dynamic programming, **LQG/Kalman** on
+hidden-state worlds) · **mediation** (direct/indirect split) · a **cliché stratum** + measured
+selection axes (method rankings are *not* invariant to noise family/form — confirmed on a real
+operations domain) · frozen standardization constants so `do()` contrasts survive the default
+substrate ([#21](https://github.com/noumenal-ai/causal-worlds/issues/21)) + per-regime effects
+([#22](https://github.com/noumenal-ai/causal-worlds/issues/22)).
+
+Next: nonlinear **interactions** (products of parents) + a post-nonlinear form · a temporal
+benchmark *set* (n>1) · certified-ε nonlinear control (Tier 2) · an opt-in *unfaithful/hard*
+stratum ([#18](https://github.com/noumenal-ai/causal-worlds/issues/18)). Tracked as
+[issues](https://github.com/noumenal-ai/causal-worlds/issues).
 
 ## Why this is the unoccupied intersection
 
