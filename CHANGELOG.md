@@ -3,6 +3,23 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.49.0] — 2026-07-21
+
+**Effect-estimation, in potential-outcomes terms: a first-class ATE contrast (#33).**
+
+### Added
+- **#33 — the ATE contrast.** `true_ate(spec, query=...)` (ground-truth
+  `E[Y|do(t=high)] − E[Y|do(t=low)]` by large-sample simulation — model-free, so nonlinear/temporal
+  come free) and `grade_ate(spec, predictor, query=...)` (scores an `EffectPredictor`'s contrast
+  against truth, with the observational-mean floor — "correlation sees no effect" — as its baseline).
+  `AteQuery`/`AteGrade` value objects; the query **defaults from `spec.claim`** (its cause as
+  treatment, outcome as outcome), raising `MissingClaimError` when neither is available. Reuses the
+  existing interventional-truth path (`grade_effects`) — no new truth machinery.
+- **Docs — the Pearl↔Rubin bridge** (`docs/foundations.md`): maps the package's existing grading
+  vocabulary to potential outcomes (ATE ↔ `grade_ate`, dose-response ↔ `grade_effects`,
+  ITE ↔ `grade_counterfactual`; noise `U` ↔ `(Y(0), Y(1))`), so the potential-outcomes audience can
+  find the capability that already existed under different names.
+
 ## [0.48.0] — 2026-07-04
 
 **Issue-triage release: the two open substrate footguns, closed.**
