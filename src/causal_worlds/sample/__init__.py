@@ -2,10 +2,18 @@
 
 from causal_worlds.sample.substrate import (
     FloatArray,
+    InfeasibleSelectionError,
     NonIntervenableError,
     Sample,
     ScmSubstrate,
     build_substrate,
 )
 
-__all__ = ["FloatArray", "NonIntervenableError", "Sample", "ScmSubstrate", "build_substrate"]
+__all__ = [
+    "FloatArray",
+    "InfeasibleSelectionError",
+    "NonIntervenableError",
+    "Sample",
+    "ScmSubstrate",
+    "build_substrate",
+]

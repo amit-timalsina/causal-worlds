@@ -17,6 +17,7 @@ from causal_worlds.schema import (
     MechanismKind,
     NoiseFamily,
     Role,
+    Selection,
     Term,
     Transform,
     Variable,
@@ -151,6 +152,22 @@ class ClaimModel(BaseModel):
         return Claim(cause=self.cause, outcome=self.outcome)
 
 
+class SelectionModel(BaseModel):
+    """Declared sample-selection bias: emit only rows where ``variable > keep_above``."""
+
+    variable: str = Field(
+        description="The observed variable the sample is selected on (e.g. an admission score). "
+        "Selecting on a collider opens a spurious association between its parents."
+    )
+    keep_above: float = Field(
+        default=0.0, description="Keep only emitted rows whose selection variable exceeds this."
+    )
+
+    def to_selection(self) -> Selection:
+        """Build the frozen core :class:`Selection`."""
+        return Selection(variable=self.variable, keep_above=self.keep_above)
+
+
 class WorldSpecModel(BaseModel):
     """The boundary form of a :class:`WorldSpec`: validated LLM output and the persisted shape."""
 
@@ -163,6 +180,11 @@ class WorldSpecModel(BaseModel):
         description="If the operation was described as a causal question (does X affect Y?), name "
         "the observed variables embodying the prompt's cause and outcome. Omit if no focus pair.",
     )
+    selection: SelectionModel | None = Field(
+        default=None,
+        description="If the data is collected on a condition (admitted-only, survivors-only), the "
+        "sample-selection bias. Omit for an unbiased world.",
+    )
 
     def to_spec(self) -> WorldSpec:
         """Build the frozen core :class:`WorldSpec` (does not run semantic validation)."""
@@ -170,6 +192,7 @@ class WorldSpecModel(BaseModel):
             variables=tuple(variable.to_variable() for variable in self.variables),
             mechanisms=tuple(mechanism.to_mechanism() for mechanism in self.mechanisms),
             claim=self.claim.to_claim() if self.claim is not None else None,
+            selection=self.selection.to_selection() if self.selection is not None else None,
         )
 
     @classmethod
@@ -212,6 +235,13 @@ class WorldSpecModel(BaseModel):
             claim=(
                 ClaimModel(cause=spec.claim.cause, outcome=spec.claim.outcome)
                 if spec.claim is not None
+                else None
+            ),
+            selection=(
+                SelectionModel(
+                    variable=spec.selection.variable, keep_above=spec.selection.keep_above
+                )
+                if spec.selection is not None
                 else None
             ),
         )

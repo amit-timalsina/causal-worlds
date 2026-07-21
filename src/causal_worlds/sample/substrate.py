@@ -30,6 +30,8 @@ _FREEZE_N = 20_000  # reference rows used to freeze the standardization constant
 _FREEZE_N_TEMPORAL = 2_000  # reference steps for the temporal constants
 _FREEZE_SEED = 20_260_703  # internal seed for the reference run (independent of user seeds)
 _MAX_BINARY = 2  # columns with <= this many unique values are left as-is (regimes/switches)
+_SELECT_OVERSAMPLE = 4  # rejection-sampling pool = this * n (≈50% keep ⇒ usually one batch)
+_SELECT_MAX_BATCHES = 50  # give up past this (a selection keeping < ~0.5% of rows is infeasible)
 
 
 def _affine_of(column: FloatArray) -> tuple[float, float]:
@@ -115,6 +117,10 @@ class NonIntervenableError(CausalWorldsError):
     """``do()`` on an identity target: there is no mechanism to replace (Pearl §3.2; F4)."""
 
 
+class InfeasibleSelectionError(CausalWorldsError):
+    """A declared selection is so extreme that ``n`` passing rows could not be collected."""
+
+
 class ScmSubstrate:
     """A deterministic SCM world compiled from a *validated* :class:`WorldSpec`."""
 
@@ -138,6 +144,9 @@ class ScmSubstrate:
         self._intervenable = intervenable(spec)
         self._max_lag = _max_lag(spec)
         self._standardize = standardize
+        self._selection = (
+            spec.selection
+        )  # sample-selection bias (emission filter); None if unbiased
         # Frozen standardization constants (issue #21): per-BATCH z-scoring re-centres every
         # sample call, silently erasing across-batch do() contrasts. Freezing the constants from
         # one reference observational run keeps the iSCM anti-leakage property (children read
@@ -175,7 +184,11 @@ class ScmSubstrate:
             )
             raise NonIntervenableError(msg)
         if self._max_lag == 0:
-            data = self._sample_cross_sectional(n, forced, rng)  # iSCM applied in-loop
+            data = (
+                self._sample_cross_sectional(n, forced, rng)  # iSCM applied in-loop
+                if self._selection is None
+                else self._sample_selected(n, forced, rng)  # emission filtered (selection bias)
+            )
         else:
             data = self._sample_temporal(n, forced, rng)
             if self._standardize:  # frozen constants (#21): do() contrasts survive across batches
@@ -230,6 +243,36 @@ class ScmSubstrate:
             )
         data: FloatArray = np.column_stack([values[name] for name in self._observed])
         return data
+
+    def _sample_selected(
+        self, n: int, forced: dict[str, float | FloatArray], rng: np.random.Generator
+    ) -> FloatArray:
+        """Rejection-sample ``n`` emitted rows passing the declared selection (bias by design).
+
+        The SCM is untouched; rows are drawn as usual and only those with the selection variable
+        above its threshold are kept — the exact meaning of sample-selection bias. Each batch reuses
+        the advancing ``rng``, so the result is deterministic in the caller's seed.
+        """
+        selection = self._selection
+        if selection is None:  # pragma: no cover — sample() only routes here when selection is set
+            msg = "internal: _sample_selected called without a declared selection"
+            raise InfeasibleSelectionError(msg)
+        column = self._observed.index(selection.variable)
+        kept: list[FloatArray] = []
+        collected = 0
+        for _ in range(_SELECT_MAX_BATCHES):
+            batch = self._sample_cross_sectional(n * _SELECT_OVERSAMPLE, forced, rng)
+            passing = batch[batch[:, column] > selection.keep_above]
+            if passing.shape[0]:
+                kept.append(passing)
+                collected += passing.shape[0]
+            if collected >= n:
+                return np.vstack(kept)[:n]
+        msg = (
+            f"selection {selection.variable!r} > {selection.keep_above} kept too few rows "
+            f"({collected} of {n} needed after {_SELECT_MAX_BATCHES} batches); loosen the threshold"
+        )
+        raise InfeasibleSelectionError(msg)
 
     def _sample_root(self, name: str, n: int, rng: np.random.Generator) -> FloatArray:
         """A variable with no mechanism: a binary switch if it's a regime, else its family(0, 1)."""

@@ -135,7 +135,7 @@ The base install (engine, grading, renderers, built-in worlds, CLI) needs only `
 ## 60-second quickstart (no API key)
 
 ```bash
-causal-worlds worlds                     # list built-in worlds: braking, coffee, ecommerce
+causal-worlds worlds                     # built-ins: admissions, braking, coffee, coupon, ecommerce, tobacco
 causal-worlds viz coffee                 # print the SCM as Mermaid (--format dot for Graphviz)
 causal-worlds gate coffee                # run the validity gates -> admitted=True
 causal-worlds grade coffee               # grade the reference discoverer -> directed_shd=0 ...
@@ -289,7 +289,9 @@ rung-3 red line) · the **complete ID-algorithm verdict** (`is_effect_identifiab
 identifiable, bow → hedge; temporal variant on the unrolled episodic ADMG) · the
 **instrumental-variable verdict** (`is_iv_identifiable`; the `coupon` bow world — non-ID by both
 backdoor and the ID algorithm, yet point-identified by an instrument on the linear substrate) ·
-**mechanism kinds**
+**selection-bias worlds** (`Selection` on emission — the `admissions` collider world manufactures a
+spurious `talent`/`luck` association absent from the answer-key; `selection_induced_pairs` flags it
+— the mirror of the confounding trap) · **mechanism kinds**
 (`law`/`identity`/`policy` — `do()` on an accounting identity is refused; undeclared identities
 screened at T3) · **conditional policies and sequential plans** (per-regime optima,
 value-of-adaptation; exact finite-horizon plans by dynamic programming, **LQG/Kalman** on

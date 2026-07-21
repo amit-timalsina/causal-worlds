@@ -9,7 +9,16 @@ All pass :func:`causal_worlds.schema.validate`.
 """
 
 from causal_worlds.errors import CausalWorldsError
-from causal_worlds.schema import Claim, Mechanism, Role, Term, Transform, Variable, WorldSpec
+from causal_worlds.schema import (
+    Claim,
+    Mechanism,
+    Role,
+    Selection,
+    Term,
+    Transform,
+    Variable,
+    WorldSpec,
+)
 
 
 class UnknownWorldError(CausalWorldsError):
@@ -181,7 +190,33 @@ def _coupon() -> WorldSpec:
     )
 
 
+def _admissions() -> WorldSpec:
+    """Selection-bias flagship: the mirror of the confounding trap (collider bias, issue #35).
+
+    ``talent`` and ``luck`` are independent — there is **no edge between them** — yet both raise an
+    ``admit_score``. The world declares a **selection** on that score (admitted-only), so the
+    *emitted* data conditions on the collider ``admit_score``, opening a spurious **negative**
+    association between ``talent`` and ``luck`` (a low-talent admit must have been lucky). A method
+    run on the selected data sees a ``talent``/``luck`` correlation that is **absent from the true
+    structure**: :func:`~causal_worlds.schema.answer_key` has no such edge, and
+    :func:`~causal_worlds.schema.selection_induced_pairs` flags the pair. Confounding punishes
+    *failing to adjust*; selection punishes *conditioning on a collider*.
+    """
+    variables = (
+        Variable("talent", Role.CONTROLLABLE),
+        Variable("luck", Role.DISTURBANCE),
+        Variable("admit_score", Role.OUTCOME),
+    )
+    mechanisms = (Mechanism("admit_score", (Term("talent", 1.0), Term("luck", 1.0))),)
+    return WorldSpec(
+        variables=variables,
+        mechanisms=mechanisms,
+        selection=Selection(variable="admit_score", keep_above=0.0),
+    )
+
+
 BUILTINS: dict[str, WorldSpec] = {
+    "admissions": _admissions(),
     "braking": _braking(),
     "coffee": _coffee(),
     "coupon": _coupon(),

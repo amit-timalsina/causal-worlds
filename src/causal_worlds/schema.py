@@ -203,16 +203,34 @@ class Claim:
 
 
 @dataclass(frozen=True, slots=True)
+class Selection:
+    """A sample-selection filter on *emission*: keep only rows where ``variable > keep_above``.
+
+    Selection bias, declared. The generative SCM is unchanged — only which rows are *emitted* is
+    restricted, exactly what happens when a dataset is collected on a condition (admitted-only,
+    survivors-only). Selecting on a **collider** (or its descendant) opens a spurious association
+    between the collider's parents that no back-door adjustment removes — the mirror of confounding
+    (a fork left open). ``variable`` must be an observed variable; supported on cross-sectional
+    worlds only (see :func:`validate`).
+    """
+
+    variable: str
+    keep_above: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
 class WorldSpec:
     """A fictional world: variables (incl. hidden) plus the generative mechanism per non-root.
 
     ``claim`` optionally records which observed variables embody the authoring prompt's cause and
     outcome (``None`` for worlds authored without a focus pair, e.g. from a flat edge list).
+    ``selection`` optionally declares sample-selection bias (``None`` for an unbiased world).
     """
 
     variables: tuple[Variable, ...]
     mechanisms: tuple[Mechanism, ...]
     claim: Claim | None = None
+    selection: Selection | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,6 +266,10 @@ class RoleError(SpecError):
 
 class ClaimError(SpecError):
     """The declared claim references a non-observed variable, or names the same variable twice."""
+
+
+class SelectionError(SpecError):
+    """A declared selection names a non-observed variable, or the world is temporal."""
 
 
 class DuplicateMechanismError(SpecError):
@@ -300,6 +322,7 @@ def validate(spec: WorldSpec) -> None:
         RoleError: No observed controllable variable, or no observed outcome.
         CyclicGraphError: The declared causal graph is cyclic.
         ClaimError: A declared claim names a non-observed variable, or the same variable twice.
+        SelectionError: A selection names a non-observed variable, or the spec is temporal.
         MechanismKindError: An identity mechanism has noise, or targets a controllable lever.
         NonRootHiddenError: A mechanism targets a hidden variable (a hidden mediator/chain —
             the derived answer-key cannot represent it and would contradict the data).
@@ -333,6 +356,7 @@ def validate(spec: WorldSpec) -> None:
         raise RoleError(msg)
 
     _validate_claim(spec)
+    _validate_selection(spec)
     _ensure_kinds_are_coherent(spec)
     _ensure_hidden_are_roots(spec)
     _ensure_acyclic(spec)
@@ -351,6 +375,23 @@ def _validate_claim(spec: WorldSpec) -> None:
     if spec.claim.cause == spec.claim.outcome:
         msg = f"claim cause and outcome must differ (both {spec.claim.cause!r})"
         raise ClaimError(msg)
+
+
+def _validate_selection(spec: WorldSpec) -> None:
+    """A declared selection must name an observed variable on a cross-sectional world."""
+    if spec.selection is None:
+        return
+    observed = {variable.name for variable in spec.variables if not variable.hidden}
+    if spec.selection.variable not in observed:
+        msg = f"selection variable {spec.selection.variable!r} is not an observed variable"
+        raise SelectionError(msg)
+    if any(
+        term.lag > 0
+        for mechanism in spec.mechanisms
+        for term in (*mechanism.terms, *(mechanism.regime_terms or ()))
+    ):
+        msg = "selection (sample-selection bias) is supported on cross-sectional worlds only"
+        raise SelectionError(msg)
 
 
 def _ensure_stationary(spec: WorldSpec) -> None:
@@ -582,6 +623,33 @@ def temporal_answer_key(spec: WorldSpec) -> frozenset[tuple[str, str, int]]:
         for term in (*mechanism.terms, *(mechanism.regime_terms or ()))
         if term.parent in observed and mechanism.target in observed
     )
+
+
+def selection_induced_pairs(spec: WorldSpec) -> frozenset[frozenset[str]]:
+    """Observed pairs made spuriously dependent by the spec's ``selection`` (empty if none).
+
+    Conditioning on a collider — the selection variable — opens a path between its parents. This
+    reports the direct case: pairs among the selection variable's observed parents that are neither
+    directly linked nor already hidden-confounded in the answer-key. These are the associations a
+    method sees in the *selected* data but that are **absent from the true structure** — the
+    collider trap, the mirror of the confounding trap (:func:`answer_key`'s ``confounded`` pairs).
+    """
+    if spec.selection is None:
+        return frozenset()
+    observed = {variable.name for variable in spec.variables if not variable.hidden}
+    mechanism = next((m for m in spec.mechanisms if m.target == spec.selection.variable), None)
+    if mechanism is None:
+        return frozenset()
+    parents = sorted(parent for parent in _parents(mechanism) if parent in observed)
+    key = answer_key(spec)
+    induced: set[frozenset[str]] = set()
+    for i, left in enumerate(parents):
+        for right in parents[i + 1 :]:
+            linked = (left, right) in key.edges or (right, left) in key.edges
+            pair = frozenset((left, right))
+            if not linked and pair not in key.confounded:
+                induced.add(pair)
+    return frozenset(induced)
 
 
 def has_nonlinear_terms(spec: WorldSpec) -> bool:

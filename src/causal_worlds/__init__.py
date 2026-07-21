@@ -152,7 +152,13 @@ from causal_worlds.protocols import (
     TemporalDiscoverer,
     TemporalEdges,
 )
-from causal_worlds.sample import NonIntervenableError, Sample, ScmSubstrate, build_substrate
+from causal_worlds.sample import (
+    InfeasibleSelectionError,
+    NonIntervenableError,
+    Sample,
+    ScmSubstrate,
+    build_substrate,
+)
 from causal_worlds.schema import (
     AnswerKey,
     Claim,
@@ -167,6 +173,8 @@ from causal_worlds.schema import (
     NonStationaryError,
     Role,
     RoleError,
+    Selection,
+    SelectionError,
     SpecError,
     Term,
     Transform,
@@ -175,6 +183,7 @@ from causal_worlds.schema import (
     answer_key,
     has_nonlinear_terms,
     intervenable,
+    selection_induced_pairs,
     temporal_answer_key,
     validate,
 )
@@ -240,6 +249,7 @@ __all__ = [
     "GesDiscoverer",
     "GiesDiscoverer",
     "GrangerDiscoverer",
+    "InfeasibleSelectionError",
     "InterventionalCiDiscoverer",
     "InterventionalController",
     "IvIdentifiability",
@@ -279,6 +289,8 @@ __all__ = [
     "RoleError",
     "Sample",
     "ScmSubstrate",
+    "Selection",
+    "SelectionError",
     "SequentialController",
     "Session",
     "Settings",
@@ -367,6 +379,7 @@ __all__ = [
     "save_bundle",
     "score",
     "score_admg",
+    "selection_induced_pairs",
     "skeleton_shd",
     "spec_from_json",
     "spec_to_json",

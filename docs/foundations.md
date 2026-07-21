@@ -42,7 +42,10 @@ Interventions average *over* the noise (a fresh unit each draw); counterfactuals
   with it.
 - **Hans Reichenbach (1956), common-cause principle** — a correlation is `A→B`, `B→A`, *or a shared
   hidden cause*; the data alone can't say which. This is the built-in trap: `local_buzz` confounds
-  `overtime ~ sales`. We *declare* the hidden cause, so we know the answer the data can't give.
+  `overtime ~ sales`. We *declare* the hidden cause, so we know the answer the data can't give. Its
+  **mirror** is *selection bias* — conditioning emission on a **collider** fabricates a correlation
+  from independence (the `admissions` world: a `Selection` on `admit_score` makes `talent` and
+  `luck` look anti-correlated; `selection_induced_pairs` flags the pair the answer-key never has).
 - **Trygve Haavelmo (1944), autonomy** — a relation is causal only if it stays put when you intervene
   *elsewhere* (modern: *Independent Causal Mechanisms*; Pearl: *modularity*). This is what makes
   `do()` meaningful.
