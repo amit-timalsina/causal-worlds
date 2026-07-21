@@ -3,6 +3,30 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] — 2026-07-21
+
+**First stable release.** The public API — everything exported from `causal_worlds.__init__` — is now
+committed under [Semantic Versioning](https://semver.org/): breaking changes bump the major version.
+
+No functional changes since 0.51.0; this release marks stability. The surface it commits to spans the
+full arc validated over v0.2–v0.51:
+
+- **Authoring** — natural-language → an *admitted* `WorldSpec` (Claude author + independent Gemini
+  judge + statistical validity/faithfulness/anti-guessability gates), persisted with provenance.
+- **The three rungs, graded** — structure discovery (directed + ADMG/bidirected), interventional
+  effect prediction and the **ATE contrast** (`grade_ate`/`true_ate`), and exact posterior
+  counterfactuals — each with a floor baseline.
+- **Identification, all three tiers** — backdoor (`backdoor_identifiability`), the complete ID
+  algorithm (`is_effect_identifiable`, front-door), and instruments (`is_iv_identifiable`).
+- **The trap pair** — hidden confounding (an open fork) and **selection bias** (a conditioned
+  collider), with `answer_key.confounded` and `selection_induced_pairs` as their honest flags.
+- **Mechanism expressiveness** — additive-nonlinear transforms, noise families, regimes,
+  mechanism kinds (law/identity/policy), and temporal (lagged) worlds.
+- **Control** — the linear-quadratic optimal-policy answer-key, conditional policies, and sequential
+  plans (LQG/Kalman), graded by regret.
+
+Development status promoted to Production/Stable.
+
 ## [0.51.0] — 2026-07-21
 
 **Selection bias: the mirror of the confounding trap (#35).**

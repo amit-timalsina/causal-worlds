@@ -59,7 +59,8 @@ from causal_worlds import worlds, to_mermaid
 print(to_mermaid(worlds.get("coffee")))   # paste into a ```mermaid block — GitHub renders it live
 ```
 
-> **Status — on [PyPI](https://pypi.org/project/causal-worlds/), beta.** The full loop works: natural
+> **Status — on [PyPI](https://pypi.org/project/causal-worlds/), stable (v1.0).** The public API is
+> now committed under [SemVer](https://semver.org/) — breaking changes will bump the major. The full loop works: natural
 > language → an *admitted* causal world, persisted with provenance. A Claude **author** proposes the
 > world; an independent Gemini **judge** (a different model family) + statistical gates admit only
 > worlds that are valid, recoverable, faithful, and *not* guessable from variable names. The engine

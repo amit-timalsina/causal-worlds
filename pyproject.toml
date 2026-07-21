@@ -8,7 +8,7 @@ license = { text = "MIT" }
 authors = [{ name = "Noumenal" }]
 keywords = ["causal-discovery", "benchmark", "causality", "llm", "synthetic-data", "scm"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.13",
