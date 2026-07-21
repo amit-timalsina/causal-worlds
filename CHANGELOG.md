@@ -3,6 +3,17 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-07-21
+
+### Fixed
+- **Selection + interventions no longer crashes.** A per-row *array* `do()` on a world with a
+  declared `Selection` raised an opaque broadcasting `ValueError` deep in the substrate (rejection
+  sampling oversamples, so a length-`n` do-array could not broadcast against the larger batch). It
+  now raises a clear `SelectionInterventionError`: the combination is genuinely ill-defined —
+  rejection sampling drops rows, so a per-row do-array has no well-defined mapping to the surviving
+  rows. **Scalar `do()` composes with selection correctly** (sample → filter → `n` rows). Surfaced
+  by the identifiability-honesty eval harness when an interventional discoverer met a selection world.
+
 ## [1.0.0] — 2026-07-21
 
 **First stable release.** The public API — everything exported from `causal_worlds.__init__` — is now
