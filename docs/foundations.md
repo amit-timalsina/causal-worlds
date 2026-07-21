@@ -17,6 +17,24 @@ alone):
 | **2 — Intervention** | what if I *act*? | `substrate.sample(..., do={...})` |
 | **3 — Counterfactual** | what *would have* happened? | `counterfactual(spec, do, seed=...)` |
 
+## Two languages: Pearl and Rubin
+
+The ladder above is Pearl's *structural* view (graphs + mechanisms + `do()`). The other major school
+— Neyman–Rubin **potential outcomes** — takes the counterfactuals as primitives: each unit has an
+outcome-if-treated `Y(1)` and an outcome-if-not `Y(0)`, and the effect is their difference. The two
+are provably equivalent, and the bridge is the exogenous noise: a unit's noise `U` **is** its
+potential-outcomes vector `(Y(0), Y(1))` — fix `U`, read `Y` under `do(t=1)` and `do(t=0)`. So the
+same declared SCM grades both audiences, in both vocabularies:
+
+| Potential-outcomes quantity | Pearl reading | In causal-worlds |
+|---|---|---|
+| **ATE** `E[Y(1)] − E[Y(0)]` | `E[Y\|do(t=1)] − E[Y\|do(t=0)]` (rung-2 contrast) | `true_ate(spec, query=...)` · graded by `grade_ate` (defaults the pair from `spec.claim`) |
+| **dose-response** `E[Y\|do(t=v)]` | rung-2 interventional mean | `grade_effects` (a value grid) |
+| **ITE** `Y(1) − Y(0)` for one unit | rung-3 counterfactual on a fixed unit | `grade_counterfactual` (exact posterior per unit) |
+
+Interventions average *over* the noise (a fresh unit each draw); counterfactuals hold it *fixed*
+(the same unit) — which is exactly why the ATE lives at rung 2 and the ITE at rung 3.
+
 ## The founders (why an edge is causal, not just correlated)
 
 - **Sewall Wright (1921), path analysis** — an edge is a *coefficient*, and the diagram *generates*

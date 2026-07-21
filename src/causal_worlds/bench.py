@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 from causal_worlds.artifact import load_bundle
 from causal_worlds.control import control_substrate
 from causal_worlds.discover import InterventionalCiDiscoverer
+from causal_worlds.errors import CausalWorldsError
 from causal_worlds.evaluation import Report, TemporalReport, score, score_admg, temporal_score
 from causal_worlds.posterior import CounterfactualQuery, posterior_counterfactual
 from causal_worlds.protocols import (
@@ -174,6 +175,131 @@ def grade_effects(spec: WorldSpec, predictor: EffectPredictor, *, seed: int = 0)
         worst_abs_error=max(errors),
         baseline_mae=sum(floor_errors) / len(floor_errors),
         n_queries=len(queries),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Average treatment effect (the potential-outcomes / Rubin contrast)
+# --------------------------------------------------------------------------- #
+class MissingClaimError(CausalWorldsError):
+    """An ATE was requested without a query, but the spec declares no claim to default from."""
+
+
+@dataclass(frozen=True, slots=True)
+class AteQuery:
+    """One average-treatment-effect query: ``E[outcome | do(treatment=high)] - E[... | =low]``.
+
+    The potential-outcomes contrast the treatment-effect literature reports. ``high``/``low`` are
+    the two intervention levels in raw units; their default (``1.0`` vs ``0.0``) is a unit-treatment
+    contrast on the (standardized) substrate.
+    """
+
+    treatment: str
+    outcome: str
+    high: float = 1.0
+    low: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class AteGrade:
+    """How an effect predictor's ATE estimate did against simulated interventional truth (F9).
+
+    The ATE is the contrast ``E[Y|do(t=high)] - E[Y|do(t=low)]``; a predictor's estimate is the
+    same contrast of its two rung-2 predictions. ``baseline_abs_error`` is the observational-mean
+    floor's error — it predicts the same mean under either ``do``, so its ATE is ~0 and its error is
+    ~``|true_ate|``: the "correlation sees no effect" strawman, made quantitative.
+    """
+
+    abs_error: float
+    true_ate: float
+    predicted_ate: float
+    baseline_abs_error: float
+
+
+def _ate_query(spec: WorldSpec, query: AteQuery | None) -> AteQuery:
+    """The given query, or one defaulted from the spec's declared claim (cause -> outcome)."""
+    if query is not None:
+        return query
+    if spec.claim is None:
+        msg = (
+            "no ATE query given and the spec declares no claim to default (treatment, outcome) from"
+        )
+        raise MissingClaimError(msg)
+    return AteQuery(treatment=spec.claim.cause, outcome=spec.claim.outcome)
+
+
+def true_ate(spec: WorldSpec, *, query: AteQuery | None = None, seed: int = 0) -> float:
+    """The ground-truth ATE ``E[Y|do(t=high)] - E[Y|do(t=low)]`` by large-sample simulation.
+
+    Reuses the same model-free interventional-truth path as :func:`grade_effects`, so it is exact
+    (up to Monte-Carlo error) for nonlinear and temporal worlds alike. ``query`` defaults to the
+    spec's declared claim (its cause as treatment, outcome as outcome).
+
+    Args:
+        spec: The world whose true effect is measured.
+        query: The treatment/outcome/levels; defaults from ``spec.claim`` when ``None``.
+        seed: Seeds the two interventional-truth samples.
+
+    Returns:
+        The average treatment effect in raw outcome units.
+
+    Raises:
+        MissingClaimError: ``query`` is ``None`` and the spec declares no claim.
+    """
+    ate = _ate_query(spec, query)
+    substrate = control_substrate(spec)
+    high = _true_effect(
+        substrate,
+        EffectQuery(lever=ate.treatment, value=ate.high, target=ate.outcome),
+        seed=seed + 1,
+    )
+    low = _true_effect(
+        substrate,
+        EffectQuery(lever=ate.treatment, value=ate.low, target=ate.outcome),
+        seed=seed + 2,
+    )
+    return high - low
+
+
+def grade_ate(
+    spec: WorldSpec, predictor: EffectPredictor, *, query: AteQuery | None = None, seed: int = 0
+) -> AteGrade:
+    """Grade an effect predictor's ATE estimate against simulated interventional truth (F9).
+
+    The predictor's ATE is the contrast of its two rung-2 predictions (``do=high`` minus
+    ``do=low``); truth is :func:`true_ate`. The observational-mean floor is graded on the same
+    contrast so the report carries its own "no causal knowledge" baseline. ``query`` defaults to
+    the spec's declared claim.
+
+    Args:
+        spec: The world to grade against.
+        predictor: The effect predictor under test.
+        query: The treatment/outcome/levels; defaults from ``spec.claim`` when ``None``.
+        seed: Seeds the predictor and the truth samples.
+
+    Returns:
+        The :class:`AteGrade` (absolute error, truth, prediction, and the floor's error).
+
+    Raises:
+        MissingClaimError: ``query`` is ``None`` and the spec declares no claim.
+    """
+    ate = _ate_query(spec, query)
+    substrate = control_substrate(spec)
+    high_query = EffectQuery(lever=ate.treatment, value=ate.high, target=ate.outcome)
+    low_query = EffectQuery(lever=ate.treatment, value=ate.low, target=ate.outcome)
+    truth = true_ate(spec, query=ate, seed=seed)
+    predicted = float(predictor.effect(substrate, high_query, seed=seed)) - float(
+        predictor.effect(substrate, low_query, seed=seed + 100)
+    )
+    floor = ObservationalMeanPredictor()
+    baseline = float(floor.effect(substrate, high_query, seed=seed)) - float(
+        floor.effect(substrate, low_query, seed=seed + 100)
+    )
+    return AteGrade(
+        abs_error=abs(predicted - truth),
+        true_ate=truth,
+        predicted_ate=predicted,
+        baseline_abs_error=abs(baseline - truth),
     )
 
 
