@@ -3,6 +3,28 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.50.0] — 2026-07-21
+
+**Instrumental variables: the third identification tier (#34).**
+
+### Added
+- **#34 — the IV verdict.** `is_iv_identifiable(spec, treatment=..., outcome=...)` decides whether an
+  observed **instrument** identifies the effect: a variable that is *relevant* (d-connected to the
+  treatment) and *exogenous with exclusion* (d-separated from the outcome once the treatment's
+  outgoing edges are cut). Reuses `control.py`'s existing d-separation machinery (`_lag0_graph` /
+  `_d_connected`); returns `IvIdentifiability(identifiable, instrument)`. Lag-0 scope like the
+  backdoor check (temporal specs raise `TemporalBackdoorError`).
+- **The `coupon` flagship world.** A *bow* (hidden `brand_loyalty` confounds `price`→`spend`, no
+  mediator): `backdoor_identifiability` says False **and** `is_effect_identifiable` (the ID
+  algorithm) says False, yet the randomized `coupon_draw` instrument point-identifies the effect —
+  verified by the Wald ratio `cov(Z,Y)/cov(Z,X) ≈ 1.0` in the tests. The third benchmark stratum,
+  past back- and front-door.
+
+### Notes
+- No new grading surface: an IV estimator is an `EffectPredictor`, already graded by `grade_ate` /
+  `grade_effects`. Point identification is exact only on the linear substrate; nonparametric IV
+  (bounds / LATE) and conditional / generalized instruments remain out of scope.
+
 ## [0.49.0] — 2026-07-21
 
 **Effect-estimation, in potential-outcomes terms: a first-class ATE contrast (#33).**
