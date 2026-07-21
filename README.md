@@ -286,7 +286,10 @@ represented; `eliminate_hidden_mediators` repairs non-canonical specs) · **all 
 built into every grade) · **bidirected/ADMG scoring** (latent-aware methods credited for `X↔Y`) ·
 **noise families** (`gaussian`/`laplace`/`uniform` — the identifiability knob; additive stays the
 rung-3 red line) · the **complete ID-algorithm verdict** (`is_effect_identifiable`; front-door →
-identifiable, bow → hedge; temporal variant on the unrolled episodic ADMG) · **mechanism kinds**
+identifiable, bow → hedge; temporal variant on the unrolled episodic ADMG) · the
+**instrumental-variable verdict** (`is_iv_identifiable`; the `coupon` bow world — non-ID by both
+backdoor and the ID algorithm, yet point-identified by an instrument on the linear substrate) ·
+**mechanism kinds**
 (`law`/`identity`/`policy` — `do()` on an accounting identity is refused; undeclared identities
 screened at T3) · **conditional policies and sequential plans** (per-regime optima,
 value-of-adaptation; exact finite-horizon plans by dynamic programming, **LQG/Kalman** on

@@ -562,3 +562,81 @@ def backdoor_identifiability(
             adjustment_set=frozenset(candidate) if identifiable else None,
         )
     return out
+
+
+# --------------------------------------------------------------------------- #
+# Instrumental-variable identifiability (#34) — the third identification tier.
+# A bow (treatment confounded with its own outcome, no mediator) is non-identifiable by both
+# backdoor adjustment and the ID algorithm, yet an observed instrument point-identifies the effect
+# on a linear world. Same lag-0 scope as the backdoor check.
+# --------------------------------------------------------------------------- #
+@dataclass(frozen=True, slots=True)
+class IvIdentifiability:
+    """Whether an observed instrument identifies a treatment's effect on an outcome."""
+
+    treatment: str
+    outcome: str
+    identifiable: bool
+    instrument: str | None  # a witnessing observed instrument if identifiable, else None
+
+
+def is_iv_identifiable(spec: WorldSpec, *, treatment: str, outcome: str) -> IvIdentifiability:
+    """Whether an observed **instrument** identifies ``treatment``'s effect on ``outcome``.
+
+    A variable ``z`` is an instrument (Pearl's graphical definition) when it is (1) *relevant* —
+    d-connected to ``treatment`` — and (2) *exogenous, with exclusion* — d-separated from
+    ``outcome`` in the graph with ``treatment``'s **outgoing** edges removed, so its only route to
+    the outcome runs through the treatment and it shares no hidden cause with the outcome. This is a
+    third identification tier past back- and front-door: a *bow* (a treatment confounded with its
+    own outcome, no mediator) is non-identifiable by :func:`backdoor_identifiability` *and* the ID
+    algorithm, yet an instrument point-identifies the effect on a linear world.
+
+    Scope: the classic single unconditional instrument on the contemporaneous (lag-0) graph; and —
+    like every do-free identification route — the *point* estimate is exact only under the linear
+    substrate (nonparametrically an instrument only *bounds* the effect). Conditional / generalized
+    (Brito-Pearl) instruments are out of scope.
+
+    Args:
+        spec: A valid, cross-sectional world.
+        treatment: The observed treatment whose effect is sought.
+        outcome: The observed outcome.
+
+    Returns:
+        The verdict and a witnessing instrument (``None`` when none exists).
+
+    Raises:
+        TemporalBackdoorError: ``spec`` has any lagged term (lag-0 graphs only).
+        ValueError: ``treatment`` or ``outcome`` is not an observed variable.
+    """
+    if any(
+        term.lag > 0
+        for mechanism in spec.mechanisms
+        for term in (*mechanism.terms, *(mechanism.regime_terms or ()))
+    ):
+        msg = "is_iv_identifiable covers lag-0 graphs only; temporal specs are not supported"
+        raise TemporalBackdoorError(msg)
+    nodes, hidden, parents, children = _lag0_graph(spec)
+    observed = nodes - hidden
+    for role, name in (("treatment", treatment), ("outcome", outcome)):
+        if name not in observed:
+            msg = f"{role} {name!r} is not an observed variable"
+            raise ValueError(msg)
+
+    # The graph with the treatment's outgoing edges cut (G with edges out of treatment removed):
+    # an instrument must be d-separated from the outcome here — its only path out is through do().
+    parents_cut = {n: set(ps) for n, ps in parents.items()}
+    children_cut = {n: set(cs) for n, cs in children.items()}
+    for child in children[treatment]:
+        parents_cut[child].discard(treatment)
+    children_cut[treatment] = set()
+
+    for candidate in sorted(observed - {treatment, outcome}):
+        relevant = _d_connected(parents, children, candidate, treatment, set())
+        excluded = not _d_connected(parents_cut, children_cut, candidate, outcome, set())
+        if relevant and excluded:
+            return IvIdentifiability(
+                treatment=treatment, outcome=outcome, identifiable=True, instrument=candidate
+            )
+    return IvIdentifiability(
+        treatment=treatment, outcome=outcome, identifiable=False, instrument=None
+    )

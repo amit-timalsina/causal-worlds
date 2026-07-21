@@ -9,7 +9,7 @@ All pass :func:`causal_worlds.schema.validate`.
 """
 
 from causal_worlds.errors import CausalWorldsError
-from causal_worlds.schema import Mechanism, Role, Term, Transform, Variable, WorldSpec
+from causal_worlds.schema import Claim, Mechanism, Role, Term, Transform, Variable, WorldSpec
 
 
 class UnknownWorldError(CausalWorldsError):
@@ -152,9 +152,39 @@ def _tobacco() -> WorldSpec:
     return WorldSpec(variables=variables, mechanisms=mechanisms)
 
 
+def _coupon() -> WorldSpec:
+    """The instrumental-variable flagship: the third identification tier, past back- and front-door.
+
+    A hidden ``brand_loyalty`` confounds ``price`` and ``spend`` (a loyal customer both tolerates
+    a higher price and spends more), and there is **no mediator** between them — so this is a *bow*:
+    ``backdoor_identifiability`` says False *and* ``is_effect_identifiable`` (the ID algorithm) also
+    says False, as ``price``'s effect on ``spend`` is not identifiable from observation alone.
+
+    But ``coupon_draw`` — a randomized coupon assignment — nudges the ``price`` a customer faces
+    and reaches ``spend`` **only through** ``price`` (the exclusion restriction), independent of
+    loyalty. That makes it a valid **instrument**: ``is_iv_identifiable`` says True, and on this
+    linear world the effect is point-identified by ``cov(coupon_draw, spend)/cov(coupon_draw,
+    price)``. The seed of the identifiable-only-by-instrument stratum (issue #34).
+    """
+    variables = (
+        Variable("brand_loyalty", Role.DISTURBANCE, hidden=True),
+        Variable("coupon_draw", Role.DISTURBANCE),
+        Variable("price", Role.CONTROLLABLE),
+        Variable("spend", Role.OUTCOME),
+    )
+    mechanisms = (
+        Mechanism("price", (Term("coupon_draw", 0.8), Term("brand_loyalty", 0.7))),
+        Mechanism("spend", (Term("price", 1.0), Term("brand_loyalty", 0.8))),
+    )
+    return WorldSpec(
+        variables=variables, mechanisms=mechanisms, claim=Claim(cause="price", outcome="spend")
+    )
+
+
 BUILTINS: dict[str, WorldSpec] = {
     "braking": _braking(),
     "coffee": _coffee(),
+    "coupon": _coupon(),
     "ecommerce": _ecommerce(),
     "tobacco": _tobacco(),
 }
