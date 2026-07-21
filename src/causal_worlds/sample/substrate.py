@@ -121,6 +121,10 @@ class InfeasibleSelectionError(CausalWorldsError):
     """A declared selection is so extreme that ``n`` passing rows could not be collected."""
 
 
+class SelectionInterventionError(CausalWorldsError):
+    """A per-row array ``do()`` was requested on a selection world — an ill-defined combination."""
+
+
 class ScmSubstrate:
     """A deterministic SCM world compiled from a *validated* :class:`WorldSpec`."""
 
@@ -257,6 +261,13 @@ class ScmSubstrate:
         if selection is None:  # pragma: no cover — sample() only routes here when selection is set
             msg = "internal: _sample_selected called without a declared selection"
             raise InfeasibleSelectionError(msg)
+        if any(isinstance(value, np.ndarray) for value in forced.values()):
+            msg = (
+                "per-row array do() does not compose with sample-selection: rejection sampling "
+                "drops rows, so which entry of the do-array maps to a surviving row is undefined. "
+                "Use a scalar do() on a selection world, or drop the selection to sample per-row."
+            )
+            raise SelectionInterventionError(msg)
         column = self._observed.index(selection.variable)
         kept: list[FloatArray] = []
         collected = 0

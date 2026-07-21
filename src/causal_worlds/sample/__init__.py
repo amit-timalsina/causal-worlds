@@ -6,6 +6,7 @@ from causal_worlds.sample.substrate import (
     NonIntervenableError,
     Sample,
     ScmSubstrate,
+    SelectionInterventionError,
     build_substrate,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "NonIntervenableError",
     "Sample",
     "ScmSubstrate",
+    "SelectionInterventionError",
     "build_substrate",
 ]

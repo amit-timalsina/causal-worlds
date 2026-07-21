@@ -6,7 +6,11 @@ import numpy as np
 import pytest
 
 from causal_worlds import worlds
-from causal_worlds.sample import InfeasibleSelectionError, build_substrate
+from causal_worlds.sample import (
+    InfeasibleSelectionError,
+    SelectionInterventionError,
+    build_substrate,
+)
 from causal_worlds.schema import (
     Selection,
     SelectionError,
@@ -66,6 +70,20 @@ def test_infeasible_selection_is_a_loud_error() -> None:
     spec = dataclasses.replace(worlds.get("admissions"), selection=Selection("admit_score", 1e6))
     with pytest.raises(InfeasibleSelectionError):
         build_substrate(spec).sample(100, seed=0)
+
+
+def test_scalar_do_composes_with_selection() -> None:
+    # A scalar intervention on a selection world is well-defined: sample, filter, return n rows.
+    got = build_substrate(worlds.get("admissions")).sample(200, seed=0, do={"talent": 1.0})
+    assert got.data.shape[0] == 200
+
+
+def test_array_do_on_selection_world_is_refused() -> None:
+    # Per-row array interventions are ill-defined under rejection selection: a loud, clear error
+    # rather than a broadcasting crash deep in the substrate (regression from the eval harness).
+    spec = worlds.get("admissions")
+    with pytest.raises(SelectionInterventionError):
+        build_substrate(spec).sample(200, seed=0, do={"talent": np.zeros(200)})
 
 
 def test_selection_round_trips_through_serde() -> None:

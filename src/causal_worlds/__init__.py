@@ -157,6 +157,7 @@ from causal_worlds.sample import (
     NonIntervenableError,
     Sample,
     ScmSubstrate,
+    SelectionInterventionError,
     build_substrate,
 )
 from causal_worlds.schema import (
@@ -291,6 +292,7 @@ __all__ = [
     "ScmSubstrate",
     "Selection",
     "SelectionError",
+    "SelectionInterventionError",
     "SequentialController",
     "Session",
     "Settings",
