@@ -3,6 +3,29 @@
 All notable changes to causal-worlds are documented here. Format: [Keep a Changelog](https://keepachangelog.com/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.51.0] — 2026-07-21
+
+**Selection bias: the mirror of the confounding trap (#35).**
+
+### Added
+- **#35 — sample-selection bias.** A `Selection(variable, keep_above)` on `WorldSpec` filters
+  *emission* only (the SCM is untouched): `substrate.sample` rejection-samples rows whose selection
+  variable clears the threshold, so conditioning on a **collider** manufactures a spurious
+  association the true structure never had. `validate` requires an observed selection variable and a
+  cross-sectional world (`SelectionError`); an over-tight selection raises `InfeasibleSelectionError`.
+- **`selection_induced_pairs(spec)`** — flags the observed pairs made spuriously dependent by the
+  selection (collider parents not otherwise linked or confounded): the honest counterpart to
+  `answer_key`'s `confounded` pairs.
+- **The `admissions` flagship world.** `talent` ⟂ `luck`, both → `admit_score`, selected on the
+  score: the emitted (admitted-only) data shows a spurious negative `talent`/`luck` correlation
+  (verified in tests), absent from the answer-key. The mirror of confounding — punishing
+  *conditioning on a collider* rather than *failing to adjust*.
+- Round-trips through serde (`SelectionModel`).
+
+### Notes
+- First cut: honest *generation + flagging* of selection-biased data. Recoverability-under-selection
+  theory (Bareinboim–Pearl selection-backdoor) is deferred.
+
 ## [0.50.0] — 2026-07-21
 
 **Instrumental variables: the third identification tier (#34).**
